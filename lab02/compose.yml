@@ -10,10 +10,7 @@ services:
     env_file: ../practice01-databases/all-in-one/.env
     environment:
       SERVICE_PUBLIC_KEY_FILE: /run/keys/service-public.pem
-      PRACTICE03_PG_HOST: postgres
-      PRACTICE03_PG_PORT: 5432
       PRACTICE03_NEO4J_HOST: neo4j
-      PRACTICE03_MONGO_HOST: mongodb
     volumes:
       - ../gateway/keys/service-public.pem:/run/keys/service-public.pem:ro
     networks: [default, databases]

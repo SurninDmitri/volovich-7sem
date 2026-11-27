@@ -1,0 +1,41 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 12}}}%%
+flowchart TB
+    %% Одинаковые A и C обозначают продолжения потоков между блоками.
+    subgraph ACCESS["Доступ через Gateway и lab02"]
+        direction LR
+        USER["Пользователь"]
+        P1(("1.0<br/>Вход, проверка<br/>пользователя<br/>и вызов lab02"))
+        P2(("2.0<br/>Проверка<br/>сервисного JWT<br/>и параметров"))
+        KEYS["──────────────────<br/>D0 · Настройки и ключи<br/>.env и сервисная RSA-пара<br/>──────────────────"]
+        AOUT{{"A · Параметры отчёта"}}
+        CIN{{"C · Ответ lab02"}}
+        USER -->|"Логин, пароль / JWT;<br/>год и семестр"| P1
+        KEYS -->|"Учётные данные,<br/>JWT_SECRET, закрытый ключ"| P1
+        P1 -->|"JWT; отчёт или ошибка"| USER
+        P1 -->|"Год, семестр;<br/>JWT RS256, aud=lab02"| P2
+        KEYS -->|"Открытый RSA-ключ"| P2
+        P2 -->|"Ошибка доступа<br/>или параметров"| P1
+        P2 -->|"Проверенные год и семестр"| AOUT
+        CIN -->|"JSON или ошибка"| P1
+    end
+    subgraph DATAFLOW["lab02 — выборки и формирование результата"]
+        direction LR
+        AIN{{"A · Параметры отчёта"}}
+        P3(("3.0<br/>Курсы, темы,<br/>занятия и слушатели"))
+        P4(("4.0<br/>Сортировка<br/>и сборка JSON"))
+        NEO["──────────────────<br/>D1 · Neo4j<br/>Связи и свойства узлов<br/>──────────────────"]
+        COUT{{"C · Ответ lab02"}}
+        AIN -->|"Год и семестр"| P3
+        P3 -->|"Фильтры"| NEO
+        NEO -->|"Данные<br/>отчёта"| P3
+        P3 -->|"Полные строки отчёта"| P4
+        P4 -->|"parameters, classes;<br/>либо ошибка"| COUT
+    end
+    %% Невидимая связь задаёт порядок рамок, а не поток данных.
+    ACCESS ~~~ DATAFLOW
+    class USER,P1,P2,P3,P4 plain
+    class KEYS,NEO store
+    class AOUT,AIN,CIN,COUT connector
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111

@@ -4,12 +4,10 @@ from pathlib import Path
 from typing import Annotated
 
 import jwt
-import psycopg
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.security import OAuth2PasswordBearer
 from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
-from pymongo.errors import PyMongoError
 
 from service import build_classroom_report
 
@@ -44,8 +42,6 @@ def classrooms(
 ):
     try:
         return build_classroom_report(academic_year=academic_year, semester=semester)
-    except RuntimeError as error:
-        raise HTTPException(409, str(error))
-    except (psycopg.Error, Neo4jError, ServiceUnavailable, SessionExpired, PyMongoError):
+    except (Neo4jError, ServiceUnavailable, SessionExpired):
         logging.exception('Не удалось прочитать хранилища')
         raise HTTPException(503, 'Хранилище недоступно. Проверьте контейнеры и данные.')

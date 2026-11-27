@@ -1,0 +1,17 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 12}}}%%
+flowchart LR
+    USER["Пользователь<br/>Браузер / Swagger"]
+    subgraph APP["Система лабораторных работ"]
+        GW["api-gateway<br/>Python / FastAPI<br/>Проверка пользователя<br/>и маршрутизация"]
+        LAB["lab02<br/>Python / FastAPI<br/>Проверка сервисного JWT<br/>и построение отчёта"]
+    end
+    subgraph DATA["Хранилища практической работы №3"]
+        NEO[("Neo4j<br/>Курсы и темы со всеми полями;<br/>расписание, группы, студенты")]
+    end
+    USER -->|"HTTP :8000<br/>Год, семестр; JWT HS256"| GW
+    GW -->|"HTTP lab02:8000<br/>Параметры; JWT RS256, aud=lab02"| LAB
+    LAB -->|"Bolt :7687<br/>Курсы, темы, расписание;<br/>число слушателей"| NEO
+    class USER,GW,LAB,NEO plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111

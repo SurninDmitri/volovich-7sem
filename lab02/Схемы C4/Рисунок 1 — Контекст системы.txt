@@ -1,0 +1,10 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 12}}}%%
+flowchart LR
+    USER["Пользователь<br/>Браузер / Swagger"]
+    SYSTEM["Система расчёта необходимой вместимости<br/>Занятия, требующие оборудования,<br/>и число ожидаемых слушателей"]
+    USER -->|"Вход; учебный год и семестр"| SYSTEM
+    SYSTEM -->|"JWT; отчёт или ошибка"| USER
+    class USER,SYSTEM plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111

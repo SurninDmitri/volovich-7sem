@@ -1,0 +1,21 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 12}}}%%
+flowchart LR
+    GW["api-gateway<br/>Python / FastAPI"]
+    subgraph LAB["lab02 — логические компоненты"]
+        API["HTTP API<br/>main.py: classrooms<br/>academic_year, semester"]
+        AUTH["Проверка сервисного JWT<br/>main.py: authenticated_service<br/>RS256; aud=lab02"]
+        REPORT["Построение отчёта<br/>service.py: build_classroom_report<br/>Выборка, сортировка и возврат JSON"]
+        GRAPH["Выборка полных данных отчёта<br/>Этап build_classroom_report<br/>queries/classrooms.cypher"]
+        ASSEMBLY["Сортировка и сборка ответа<br/>Этап build_classroom_report<br/>Сортировка; parameters и classes"]
+    end
+    NEO[("Neo4j<br/>Курсы, темы,<br/>расписание и слушатели")]
+    GW -->|"Год, семестр;<br/>сервисный JWT"| API
+    API -->|"Depends"| AUTH
+    API -->|"После проверки доступа"| REPORT
+    REPORT -->|"1. Год и семестр"| GRAPH
+    GRAPH -->|"Cypher: оборудование;<br/>не cancelled; активные студенты"| NEO
+    REPORT -->|"2. Строки отчёта"| ASSEMBLY
+    class GW,API,AUTH,REPORT,GRAPH,ASSEMBLY,NEO plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111
