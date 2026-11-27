@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Annotated
 
 import jwt
-import psycopg
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.security import OAuth2PasswordBearer
@@ -46,6 +45,6 @@ def hours(*, group_code: Annotated[str, Query(min_length=1, max_length=32)]):
         return build_hours_report(group_code=group_code)
     except RuntimeError as error:
         raise HTTPException(409, str(error))
-    except (psycopg.Error, Neo4jError, ServiceUnavailable, SessionExpired, PyMongoError, RedisError):
+    except (Neo4jError, ServiceUnavailable, SessionExpired, PyMongoError, RedisError):
         logging.exception('Не удалось прочитать хранилища')
         raise HTTPException(503, 'Хранилище недоступно. Проверьте контейнеры и данные.')

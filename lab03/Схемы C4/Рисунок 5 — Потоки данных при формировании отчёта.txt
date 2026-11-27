@@ -1,0 +1,62 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 12}}}%%
+flowchart TB
+    %% A, B и C обозначают продолжения потоков между рамками.
+    subgraph ACCESS["Доступ через Gateway и lab03"]
+        direction LR
+        USER["Пользователь"]
+        P1(("1.0<br/>Вход, проверка<br/>пользователя<br/>и вызов lab03"))
+        P2(("2.0<br/>Проверка JWT<br/>и кода группы"))
+        KEYS["──────────────────<br/>D0 · Настройки и ключи<br/>.env и сервисная RSA-пара<br/>──────────────────"]
+        AOUT{{"A · Код группы"}}
+        CIN{{"C · Ответ lab03"}}
+        USER -->|"Логин, пароль / JWT;<br/>код группы"| P1
+        KEYS -->|"Учётные данные,<br/>JWT_SECRET, закрытый ключ"| P1
+        P1 -->|"JWT; отчёт или ошибка"| USER
+        P1 -->|"Код группы;<br/>JWT RS256, aud=lab03"| P2
+        KEYS -->|"Открытый RSA-ключ"| P2
+        P2 -->|"Ошибка доступа<br/>или параметров"| P1
+        P2 -->|"Проверенный код группы"| AOUT
+        CIN -->|"JSON или ошибка"| P1
+    end
+    subgraph LOOKUP["lab03 — расписание, отметки и карточки"]
+        direction LR
+        AIN{{"A · Код группы"}}
+        P3(("3.0<br/>Выборка лекций<br/>и отметок"))
+        P4(("4.0<br/>Чтение и проверка<br/>карточек"))
+        NEO["──────────────────<br/>D1 · Neo4j<br/>Расписание и ATTENDANCE<br/>──────────────────"]
+        REDIS["──────────────────<br/>D2 · Redis DB 3<br/>Карточки студентов<br/>──────────────────"]
+        BOUT{{"B · Данные для расчёта"}}
+        CERR{{"C · Ответ lab03"}}
+        AIN -->|"Код группы"| P3
+        P3 -->|"Фильтры"| NEO
+        NEO -->|"События<br/>и отметки"| P3
+        P3 -->|"Группа, события;<br/>ID студентов и зачётки"| P4
+        P3 -->|"Ошибка Neo4j"| CERR
+        P4 -->|"HGETALL<br/>по зачёткам"| REDIS
+        REDIS -->|"Полные<br/>карточки"| P4
+        P4 -->|"Ошибка карточки<br/>или доступа"| CERR
+        P4 -->|"Группа, события,<br/>отметки и карточки"| BOUT
+    end
+    subgraph CALCULATE["lab03 — отбор специальных дисциплин и подсчёт часов"]
+        direction LR
+        BIN{{"B · Данные для расчёта"}}
+        P5(("5.0<br/>Отбор тем<br/>и чтение курсов"))
+        P6(("6.0<br/>Подсчёт часов,<br/>сортировка и JSON"))
+        MONGO["──────────────────<br/>D3 · MongoDB<br/>practice03.universities<br/>──────────────────"]
+        COUT{{"C · Ответ lab03"}}
+        BIN -->|"События и карточки"| P5
+        P5 -->|"ID тем;<br/>special_discipline"| MONGO
+        MONGO -->|"Темы<br/>и курсы"| P5
+        P5 -->|"Отобранные темы;<br/>события, курсы и карточки"| P6
+        P5 -->|"Ошибка MongoDB"| COUT
+        P6 -->|"parameters, students;<br/>planned_hours, attended_hours"| COUT
+    end
+    %% Невидимые связи управляют раскладкой и не являются потоками данных.
+    ACCESS ~~~ LOOKUP
+    LOOKUP ~~~ CALCULATE
+    class USER,P1,P2,P3,P4,P5,P6 plain
+    class KEYS,NEO,REDIS,MONGO store
+    class AOUT,AIN,BOUT,BIN,CIN,CERR,COUT connector
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111

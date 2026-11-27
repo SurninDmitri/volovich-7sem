@@ -1,0 +1,21 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 12}}}%%
+flowchart LR
+    USER["Пользователь<br/>Браузер / Swagger"]
+    subgraph APP["Система лабораторных работ"]
+        GW["api-gateway<br/>Python / FastAPI<br/>Проверка пользователя<br/>и маршрутизация"]
+        LAB["lab03<br/>Python / FastAPI<br/>Проверка сервисного JWT<br/>и расчёт часов"]
+    end
+    subgraph DATA["Хранилища отчёта"]
+        NEO[("Neo4j<br/>Группа, студенты, расписание;<br/>связи ATTENDANCE")]
+        REDIS[("Redis DB 3<br/>Hash по record_book<br/>Полные карточки студентов")]
+        MONGO[("MongoDB<br/>practice03.universities<br/>Теги тем и полные курсы")]
+    end
+    USER -->|"HTTP :8000<br/>Код группы; JWT HS256"| GW
+    GW -->|"HTTP lab03:8000<br/>Код группы; JWT RS256, aud=lab03"| LAB
+    LAB -->|"Bolt :7687<br/>Лекции, участники и отметки"| NEO
+    LAB -->|"RESP :6379<br/>Пакет HGETALL"| REDIS
+    LAB -->|"MongoDB :27017<br/>special_discipline и курсы"| MONGO
+    class USER,GW,LAB,NEO,REDIS,MONGO plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111

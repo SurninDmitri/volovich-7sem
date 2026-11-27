@@ -1,0 +1,29 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 12}}}%%
+flowchart LR
+    GW["api-gateway<br/>Python / FastAPI"]
+    subgraph LAB["lab03 — логические компоненты"]
+        API["HTTP API<br/>main.py: hours<br/>group_code"]
+        AUTH["Сервисная аутентификация<br/>main.py: authenticated_service<br/>RS256; aud=lab03"]
+        REPORT["Построение отчёта<br/>service.py: build_hours_report<br/>Координация выборок и возврат JSON"]
+        GRAPH["Лекции, участники и отметки<br/>Этап build_hours_report<br/>queries/hours.cypher"]
+        CARDS["Карточки студентов<br/>service.py: load_student_cards<br/>Пакет HGETALL; проверка ID"]
+        PROGRAM["Специальные дисциплины и курсы<br/>Этап build_hours_report<br/>Агрегация MongoDB"]
+        TOTALS["Подсчёт часов и сортировка<br/>Этап build_hours_report<br/>2 часа за проведение;<br/>parameters и students"]
+    end
+    NEO[("Neo4j<br/>Расписание и ATTENDANCE")]
+    REDIS[("Redis DB 3<br/>Карточки студентов")]
+    MONGO[("MongoDB<br/>Курсы и теги тем")]
+    GW -->|"Код группы;<br/>сервисный JWT"| API
+    API -->|"Depends"| AUTH
+    API -->|"После проверки доступа"| REPORT
+    REPORT -->|"1. Код группы"| GRAPH
+    GRAPH -->|"Cypher; отметки по неделе"| NEO
+    REPORT -->|"2. Зачётки и ожидаемые ID"| CARDS
+    CARDS -->|"Pipeline HGETALL"| REDIS
+    REPORT -->|"3. lecture_id выбранных лекций"| PROGRAM
+    PROGRAM -->|"unwind, match, project"| MONGO
+    REPORT -->|"4. События, карточки и курсы"| TOTALS
+    class GW,API,AUTH,REPORT,GRAPH,CARDS,PROGRAM,TOTALS,NEO,REDIS,MONGO plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111

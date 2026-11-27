@@ -127,7 +127,7 @@ def build_sql(data):
 
 
 TABLES = ("universities", "institutes", "departments", "specialties", "department_specialties",
-          "study_groups", "students", "courses", "lectures", "lecture_materials", "schedule")
+          "study_groups", "students", "courses", "lectures", "lecture_materials", "schedule", "attendance")
 
 
 def plain(value):
@@ -214,6 +214,9 @@ def build_projections(raw):
         edge("MEMBER_OF", "Student", student["id"], "Group", student["group_id"])
         for course_id in sorted(group_courses[student["group_id"]]):
             edge("ENROLLED_IN", "Student", student["id"], "Course", course_id)
+    for mark in data["attendance"]:
+        edge("ATTENDANCE", "Student", mark["student_id"], "Schedule", mark["schedule_id"],
+             is_present=mark["is_present"], week_start_date=mark["week_start_date"])
 
     text_rows = json.loads((ROOT / "data/materials.json").read_text(encoding="utf-8"))
     texts = {(row["lecture_key"], row["position"]): row["content_text"] for row in text_rows}
