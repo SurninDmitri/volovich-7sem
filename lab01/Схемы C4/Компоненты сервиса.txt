@@ -1,0 +1,37 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 45, "rankSpacing": 65, "diagramPadding": 20}}}%%
+flowchart LR
+    GATEWAY["api-gateway<br/>Python / FastAPI"]
+
+    subgraph LAB["Контейнер lab01"]
+        API["HTTP API<br/>main.py: attendance<br/>Параметры и JSON-ответ"]
+        AUTH["Сервисная аутентификация<br/>main.py: authenticated_service<br/>RS256; iss, aud, sub; iat и exp"]
+        REPORT["Построение отчёта<br/>service.py: build_attendance_report<br/>Координация выборок и сборка JSON"]
+        SEARCH["Поиск материалов<br/>service.py: search_materials<br/>multi_match, scan, уникальные lecture_id"]
+        GRAPH["Выборка расписания и участников<br/>service.py: expected_students<br/>queries/expected.cypher"]
+        ATTENDANCE["Посещаемость и рейтинг<br/>service.py: calculate_attendance<br/>queries/attendance.sql;<br/>проверка total_expected"]
+        CARDS["Полные карточки студентов<br/>service.py: enrich_students<br/>Pipeline HGETALL и проверка идентичности"]
+    end
+
+    ES[("Elasticsearch<br/>Материалы")]
+    NEO[("Neo4j<br/>Расписание и ожидаемые участники")]
+    PG[("PostgreSQL<br/>Отметки, ID и зачётки")]
+    REDIS[("Redis DB 3<br/>Карточки студентов")]
+
+    GATEWAY -->|"Термин, период;<br/>сервисный JWT"| API
+    API -->|"Зависимость Depends"| AUTH
+    API -->|"После проверки доступа и параметров"| REPORT
+    REPORT -->|"Поисковая строка"| SEARCH
+    SEARCH -->|"Поиск title и content_text"| ES
+    REPORT -->|"lecture_id и период"| GRAPH
+    GRAPH -->|"Cypher: лекции, completed, даты, зачисление"| NEO
+    REPORT -->|"События и границы недель"| ATTENDANCE
+    ATTENDANCE -->|"SQL: процент, сортировка по доле и ID, LIMIT 10"| PG
+    REPORT -->|"Выбранные строки"| CARDS
+    CARDS -->|"Пакет HGETALL по зачёткам"| REDIS
+
+    classDef app fill:#ffffff,stroke:#333333,color:#111111
+    classDef component fill:#ffffff,stroke:#333333,color:#111111
+    classDef database fill:#ffffff,stroke:#333333,color:#111111
+    class GATEWAY app
+    class API,AUTH,REPORT,SEARCH,GRAPH,ATTENDANCE,CARDS component
+    class ES,NEO,PG,REDIS database

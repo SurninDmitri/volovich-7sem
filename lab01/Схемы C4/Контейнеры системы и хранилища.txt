@@ -1,0 +1,29 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 45, "rankSpacing": 65, "diagramPadding": 20}}}%%
+flowchart LR
+    USER["Пользователь<br/>Браузер / Swagger"]
+
+    subgraph APP["Система лабораторных работ"]
+        GATEWAY["api-gateway<br/>Python / FastAPI<br/>Вход, проверка пользовательского JWT,<br/>выдача сервисного JWT"]
+        LAB["lab01<br/>Python / FastAPI<br/>Проверка сервисного JWT,<br/>построение отчёта"]
+    end
+
+    subgraph DATA["Хранилища практической работы №3"]
+        ES[("Elasticsearch<br/>practice03_materials<br/>Тексты, названия материалов, lecture_id")]
+        NEO[("Neo4j<br/>Учебный граф<br/>Типы занятий, расписание и участники")]
+        PG[("PostgreSQL<br/>practice03<br/>Расписание, студенты, отметки")]
+        REDIS[("Redis DB 3<br/>Hash по record_book<br/>Полные карточки студентов")]
+    end
+
+    USER -->|"HTTP :8000<br/>Логин и пароль; запрос с JWT HS256"| GATEWAY
+    GATEWAY -->|"HTTP lab01:8000<br/>Параметры и сервисный JWT RS256"| LAB
+    LAB -->|"HTTP :9200<br/>Поиск материалов и ID тем"| ES
+    LAB -->|"Bolt :7687<br/>Проведённые лекции и ожидаемые студенты"| NEO
+    LAB -->|"PostgreSQL :5432<br/>SELECT: агрегация, сортировка, первые 10"| PG
+    LAB -->|"RESP :6379<br/>HGETALL: до 10 карточек одним пакетом"| REDIS
+
+    classDef person fill:#ffffff,stroke:#333333,color:#111111
+    classDef app fill:#ffffff,stroke:#333333,color:#111111
+    classDef database fill:#ffffff,stroke:#333333,color:#111111
+    class USER person
+    class GATEWAY,LAB app
+    class ES,NEO,PG,REDIS database

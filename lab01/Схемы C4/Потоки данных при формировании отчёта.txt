@@ -1,0 +1,78 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 40, "diagramPadding": 20, "padding": 12}}}%%
+flowchart TB
+    %% Одинаковые буквы A, B и C обозначают продолжение потока между блоками.
+    %% Две копии D5 показывают разные части одних локальных настроек и ключей.
+    subgraph GW["Gateway — вход пользователя и вызов lab01"]
+        direction LR
+        U["Пользователь"]
+        P1(("1.0<br/>Вход и выдача<br/>JWT HS256"))
+        P2(("2.0<br/>Проверка JWT<br/>и параметров"))
+        P3(("3.0<br/>Сервисный JWT<br/>и вызов lab01"))
+        DG["──────────────────<br/>D5 · Настройки Gateway<br/>.env и закрытый RSA-ключ<br/>──────────────────"]
+        AOUT{{"A · Вход lab01"}}
+        CIN{{"C · Ответ lab01"}}
+        U -->|"Логин, пароль"| P1
+        DG -->|"Логин, пароль;<br/>JWT_SECRET"| P1
+        P1 -->|"JWT HS256<br/>или ошибка"| U
+        U -->|"JWT, термин, даты"| P2
+        DG -->|"JWT_SECRET"| P2
+        P2 -->|"Ошибка доступа<br/>или параметров"| U
+        P2 -->|"Проверенные параметры"| P3
+        DG -->|"Закрытый RSA-ключ"| P3
+        P3 -->|"Параметры, JWT RS256;<br/>aud=lab01"| AOUT
+        CIN -->|"JSON или ошибка"| P3
+        P3 -->|"Отчёт или ошибка"| U
+    end
+    subgraph SELECT["lab01 — проверка доступа и выборка расписания"]
+        direction LR
+        AIN{{"A · Вход lab01"}}
+        P4(("4.0<br/>Проверка JWT<br/>и параметров"))
+        P5(("5.0<br/>Поиск<br/>материалов"))
+        P6(("6.0<br/>Лекции и ожидаемые<br/>студенты"))
+        DP["──────────────────<br/>D5 · Ключ lab01<br/>Открытый RSA-ключ<br/>──────────────────"]
+        D1["──────────────────<br/>D1 · Elasticsearch<br/>practice03_materials<br/>──────────────────"]
+        D2["──────────────────<br/>D2 · Neo4j<br/>Расписание и участники<br/>──────────────────"]
+        BOUT{{"B · События и период"}}
+        CERR{{"C · Ответ lab01"}}
+        AIN -->|"Параметры, JWT RS256"| P4
+        DP -->|"Открытый RSA-ключ"| P4
+        P4 -->|"Ошибка JWT<br/>или параметров"| CERR
+        P4 -->|"Термин и период"| P5
+        P5 -->|"multi_match:<br/>title, content_text"| D1
+        D1 -->|"lecture_id"| P5
+        P5 -->|"Уникальные lecture_id;<br/>период"| P6
+        P6 -->|"ID тем, даты;<br/>lecture, completed,<br/>дата зачисления"| D2
+        D2 -->|"События, группы;<br/>student_ids"| P6
+        P6 -->|"События со student_ids;<br/>период"| BOUT
+    end
+    subgraph REPORT["lab01 — расчёт, проверка и формирование отчёта"]
+        direction LR
+        BIN{{"B · События и период"}}
+        P7(("7.0<br/>Процент и выбор<br/>первых десяти"))
+        P8(("8.0<br/>Проверка<br/>результата"))
+        P9(("9.0<br/>Карточки<br/>и сборка отчёта"))
+        D3["──────────────────<br/>D3 · PostgreSQL<br/>Расписание, студенты, отметки<br/>──────────────────"]
+        D4["──────────────────<br/>D4 · Redis DB 3<br/>Карточки студентов<br/>──────────────────"]
+        COUT{{"C · Ответ lab01"}}
+        BIN -->|"События и период"| P7
+        BIN -->|"student_ids для проверки<br/>количества участий"| P8
+        P7 -->|"JSON событий;<br/>границы недель"| D3
+        D3 -->|"До 10 строк с процентами;<br/>total_expected"| P7
+        P7 -->|"Строки рейтинга;<br/>total_expected"| P8
+        P8 -->|"Ошибка согласованности"| COUT
+        P8 -->|"Проверенные строки<br/>с процентами"| P9
+        P9 -->|"Пакет HGETALL<br/>по зачёткам"| D4
+        D4 -->|"Полные карточки"| P9
+        P9 -->|"JSON: parameters, students;<br/>либо ошибка обработки"| COUT
+    end
+    %% Невидимые связи задают порядок блоков и не являются потоками данных.
+    GW ~~~ SELECT
+    SELECT ~~~ REPORT
+    classDef entity fill:#ffffff,stroke:#111111,color:#111111,stroke-width:1.5px
+    classDef process fill:#ffffff,stroke:#111111,color:#111111,stroke-width:1.5px
+    classDef store fill:transparent,stroke:none,color:#111111
+    classDef connector fill:#f3f4f6,stroke:#555555,color:#111111
+    class U entity
+    class P1,P2,P3,P4,P5,P6,P7,P8,P9 process
+    class DG,DP,D1,D2,D3,D4 store
+    class AOUT,AIN,BOUT,BIN,CIN,CERR,COUT connector
