@@ -1,0 +1,159 @@
+{
+  "parameters": {
+    "term": "целостность",
+    "date_from": "2026-09-07",
+    "date_to": "2026-10-29"
+  },
+  "students": [
+    {
+      "student": {
+        "id": 297,
+        "group_id": 12,
+        "record_book": "25Б1704",
+        "last_name": "Громова",
+        "first_name": "Ксения",
+        "patronymic": "Алексеевна",
+        "email": "gromova.k.a29@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 25.0
+    },
+    {
+      "student": {
+        "id": 444,
+        "group_id": 18,
+        "record_book": "25Б1557",
+        "last_name": "Жуков",
+        "first_name": "Андрей",
+        "patronymic": "Викторович",
+        "email": "zhukov.a.v23@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 25.0
+    },
+    {
+      "student": {
+        "id": 539,
+        "group_id": 22,
+        "record_book": "25Б1462",
+        "last_name": "Морозова",
+        "first_name": "Дарья",
+        "patronymic": "Павловна",
+        "email": "morozova.d.p19@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 25.0
+    },
+    {
+      "student": {
+        "id": 761,
+        "group_id": 31,
+        "record_book": "24Б1240",
+        "last_name": "Павлова",
+        "first_name": "Анастасия",
+        "patronymic": "Сергеевна",
+        "email": "pavlova.a.s10@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2024-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 25.0
+    },
+    {
+      "student": {
+        "id": 782,
+        "group_id": 32,
+        "record_book": "24Б1219",
+        "last_name": "Фомин",
+        "first_name": "Владимир",
+        "patronymic": "Алексеевич",
+        "email": "fomin.v.a9@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2024-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 25.0
+    },
+    {
+      "student": {
+        "id": 318,
+        "group_id": 13,
+        "record_book": "25Б1683",
+        "last_name": "Зайцев",
+        "first_name": "Павел",
+        "patronymic": "Игоревич",
+        "email": "zaytsev.p.i28@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 50.0
+    },
+    {
+      "student": {
+        "id": 340,
+        "group_id": 14,
+        "record_book": "25Б1661",
+        "last_name": "Лебедев",
+        "first_name": "Павел",
+        "patronymic": "Игоревич",
+        "email": "lebedev.p.i27@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 50.0
+    },
+    {
+      "student": {
+        "id": 365,
+        "group_id": 15,
+        "record_book": "25Б1636",
+        "last_name": "Лебедева",
+        "first_name": "Елизавета",
+        "patronymic": "Дмитриевна",
+        "email": "lebedeva.e.d26@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 50.0
+    },
+    {
+      "student": {
+        "id": 370,
+        "group_id": 15,
+        "record_book": "25Б1631",
+        "last_name": "Егоров",
+        "first_name": "Глеб",
+        "patronymic": "Михайлович",
+        "email": "egorov.g.m26@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 50.0
+    },
+    {
+      "student": {
+        "id": 374,
+        "group_id": 15,
+        "record_book": "25Б1627",
+        "last_name": "Белов",
+        "first_name": "Иван",
+        "patronymic": "Дмитриевич",
+        "email": "belov.i.d26@edu.mirea.ru",
+        "phone": null,
+        "enrollment_date": "2025-09-01",
+        "status": "active"
+      },
+      "attendance_percent": 50.0
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "as_of": "2026-10-29",
+  "postgres": {
+    "universities": 1,
+    "institutes": 7,
+    "departments": 2,
+    "specialties": 1,
+    "department_specialties": 2,
+    "study_groups": 41,
+    "students": 1029,
+    "courses": 19,
+    "lectures": 304,
+    "lecture_materials": 1824,
+    "schedule": 2752,
+    "attendance": 38456
+  },
+  "postgres_total": 44438,
+  "postgres_without_attendance": 5982,
+  "attendance_partitions": 32,
+  "redis_hashes": 1029,
+  "mongo_documents": 1,
+  "neo4j_students": 1029,
+  "neo4j_nodes": 4148,
+  "neo4j_relationships": 11246,
+  "elasticsearch_materials": 1824,
+  "academic_periods": [
+    {
+      "academic_year": 2025,
+      "semester": 3
+    },
+    {
+      "academic_year": 2025,
+      "semester": 5
+    },
+    {
+      "academic_year": 2026,
+      "semester": 1
+    },
+    {
+      "academic_year": 2026,
+      "semester": 3
+    },
+    {
+      "academic_year": 2026,
+      "semester": 5
+    },
+    {
+      "academic_year": 2026,
+      "semester": 7
+    }
+  ],
+  "previous_schema": "practice03_before_lab02_b21410f2",
+  "enrollment_years": [
+    {
+      "year": 2023,
+      "groups": 8,
+      "students": 204
+    },
+    {
+      "year": 2024,
+      "groups": 11,
+      "students": 275
+    },
+    {
+      "year": 2025,
+      "groups": 11,
+      "students": 275
+    },
+    {
+      "year": 2026,
+      "groups": 11,
+      "students": 275
+    }
+  ]
+}

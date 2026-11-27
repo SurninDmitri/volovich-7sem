@@ -1,0 +1,32 @@
+name: gateway
+
+services:
+  gateway:
+    container_name: api-gateway
+    build:
+      context: ..
+      dockerfile: gateway/Dockerfile
+    image: volovich-gateway:local
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Заполните .env}
+      AUTH_USERNAME: ${AUTH_USERNAME:?Заполните .env}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:?Заполните .env}
+      LAB01_URL: http://lab01:8000
+      LAB02_URL: http://lab02:8000
+      LAB03_URL: http://lab03:8000
+      SERVICE_PRIVATE_KEY_FILE: /run/keys/service-private.pem
+    volumes:
+      - ./keys/service-private.pem:/run/keys/service-private.pem:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: volovich-labs

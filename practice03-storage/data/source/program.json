@@ -1,0 +1,30 @@
+{
+  "university": {
+    "short_name": "РТУ МИРЭА"
+  },
+  "institute": {
+    "code": "ИКБ",
+    "name": "Институт кибербезопасности и цифровых технологий"
+  },
+  "graduating_department": {
+    "code": "КБ-3",
+    "name": "Разработка программных решений и системное программирование"
+  },
+  "training_direction": {
+    "code": "09.03.02",
+    "name": "Информационные системы и технологии"
+  },
+  "training_profile": {
+    "name": "Безопасность программных решений"
+  },
+  "group": {
+    "code": "БСБО-16-23",
+    "number": 16,
+    "admission_year": 2023,
+    "leader_email": "pervykh.a.e@edu.mirea.ru"
+  },
+  "reported_student_code": {
+    "email": "tsygankov.a.d@edu.mirea.ru",
+    "value": "23Б0186"
+  }
+}

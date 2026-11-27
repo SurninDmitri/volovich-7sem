@@ -1,0 +1,28 @@
+name: lab02-classrooms
+
+services:
+  lab02:
+    container_name: lab02-classrooms
+    build:
+      context: ..
+      dockerfile: lab02-classrooms/Dockerfile
+    image: volovich-lab02:local
+    environment:
+      SERVICE_PUBLIC_KEY_FILE: /run/keys/service-public.pem
+      PRACTICE03_PG_HOST: host.docker.internal
+      PRACTICE03_NEO4J_HOST: host.docker.internal
+      PRACTICE03_MONGO_HOST: host.docker.internal
+    volumes:
+      - ../docs/database_credentials.md:/workspace/docs/database_credentials.md:ro
+      - ../gateway/keys/service-public.pem:/run/keys/service-public.pem:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: volovich-labs

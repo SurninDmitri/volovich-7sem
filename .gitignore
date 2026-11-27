@@ -1,0 +1,40 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+.lab-secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+gateway/keys/
+/docs/
+/Dox/
+.tools/
+
+# Runtime logs
+*.log
