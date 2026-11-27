@@ -1,5 +1,6 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+DROP SCHEMA IF EXISTS practice03 CASCADE;
 CREATE SCHEMA practice03;
 SET LOCAL search_path = practice03, public;
 

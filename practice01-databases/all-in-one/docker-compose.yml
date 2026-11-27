@@ -5,24 +5,30 @@ services:
     container_name: practice01-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
-    command: redis-server --requirepass mypassword --maxmemory 256mb --maxmemory-policy allkeys-lru
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command: [redis-server, --requirepass, '${REDIS_PASSWORD}', --maxmemory, 256mb, --maxmemory-policy, noeviction, --appendonly, 'yes']
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "mypassword", "ping"]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 30
 
   redis-commander:
+    profiles: [ui]
     image: rediscommander/redis-commander:latest
     container_name: practice01-redis-commander
     restart: unless-stopped
     environment:
-      - REDIS_HOSTS=local:redis:6379:0:mypassword
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      REDIS_DB: '3'
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     ports:
-      - "8081:8081"
+      - "127.0.0.1:${REDIS_UI_PORT:-8081}:8081"
     depends_on:
       redis:
         condition: service_healthy
@@ -32,32 +38,33 @@ services:
     container_name: practice01-mongodb
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: secret
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
       MONGO_INITDB_DATABASE: practice_db
     ports:
-      - "27017:27017"
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
     volumes:
       - mongodb_data:/data/db
     command: mongod --wiredTigerCacheSizeGB 0.5
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "-u", "admin", "-p", "secret", "--authenticationDatabase", "admin", "--quiet"]
+      test: ["CMD-SHELL", 'mongosh --quiet -u "$${MONGO_INITDB_ROOT_USERNAME}" -p "$${MONGO_INITDB_ROOT_PASSWORD}" --authenticationDatabase admin --eval "db.adminCommand({ping: 1})"']
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 30
 
   mongo-express:
+    profiles: [ui]
     image: mongo-express:1-20-alpine3.19
     container_name: practice01-mongo-express
     restart: unless-stopped
     environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
-      ME_CONFIG_MONGODB_ADMINPASSWORD: secret
-      ME_CONFIG_MONGODB_URL: mongodb://admin:secret@mongodb:27017/
-      ME_CONFIG_BASICAUTH_USERNAME: admin
-      ME_CONFIG_BASICAUTH_PASSWORD: admin
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_USER:-admin}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_PASSWORD}
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongodb:27017/?authSource=admin
+      ME_CONFIG_BASICAUTH_USERNAME: ${UI_USER:-admin}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${UI_PASSWORD:?Set UI_PASSWORD in .env}
     ports:
-      - "8082:8081"
+      - "127.0.0.1:${MONGO_UI_PORT:-8082}:8081"
     depends_on:
       mongodb:
         condition: service_healthy
@@ -67,10 +74,10 @@ services:
     container_name: practice01-neo4j
     restart: unless-stopped
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${NEO4J_PORT:-7687}:7687"
     environment:
-      NEO4J_AUTH: neo4j/mysecretpassword
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}
       NEO4J_server_memory_heap_initial__size: 256m
       NEO4J_server_memory_heap_max__size: 512m
       NEO4J_server_memory_pagecache_size: 256m
@@ -78,13 +85,13 @@ services:
       - neo4j_data:/data
       - neo4j_logs:/logs
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/7687'"]
       interval: 15s
       timeout: 10s
-      retries: 5
+      retries: 30
 
   elasticsearch:
-    image: elasticsearch:8.16.0
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.16.0
     container_name: practice01-elasticsearch
     restart: unless-stopped
     environment:
@@ -96,7 +103,7 @@ services:
       - ES_JAVA_OPTS=-Xms512m -Xmx512m
       - xpack.ml.enabled=false
     ports:
-      - "9200:9200"
+      - "127.0.0.1:${ES_PORT:-9200}:9200"
     volumes:
       - es_data:/usr/share/elasticsearch/data
     deploy:
@@ -111,16 +118,17 @@ services:
       test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
       interval: 15s
       timeout: 10s
-      retries: 5
+      retries: 30
 
   kibana:
+    profiles: [ui]
     image: kibana:8.16.0
     container_name: practice01-kibana
     restart: unless-stopped
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
     ports:
-      - "5601:5601"
+      - "127.0.0.1:${KIBANA_PORT:-5601}:5601"
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -134,30 +142,31 @@ services:
     container_name: practice01-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: secret
-      POSTGRES_DB: practice_db
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-practice_db}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    command: postgres -c shared_buffers=128MB -c max_connections=100 -c log_statement=all
+    command: postgres -c shared_buffers=128MB -c max_connections=100
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d practice_db"]
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 30
 
   pgadmin:
+    profiles: [ui]
     image: dpage/pgadmin4:latest
     container_name: practice01-pgadmin
     restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@example.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${UI_PASSWORD}
     ports:
-      - "8083:80"
+      - "127.0.0.1:${PGADMIN_PORT:-8083}:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     depends_on:
@@ -171,6 +180,7 @@ services:
       context: ../..
       dockerfile: practice03-storage/Dockerfile
     image: volovich-data-init:local
+    env_file: .env
     environment:
       PRACTICE03_PG_HOST: postgres
       PRACTICE03_PG_PORT: 5432
@@ -180,7 +190,6 @@ services:
       PRACTICE03_ES_HOST: elasticsearch
     volumes:
       - ../../practice03-storage/data:/workspace/practice03-storage/data
-      - ../../docs/database_credentials.md:/workspace/docs/database_credentials.md:ro
     depends_on:
       postgres:
         condition: service_healthy

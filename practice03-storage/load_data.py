@@ -2,7 +2,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import sys
 from collections import defaultdict
 from contextlib import ExitStack
@@ -14,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 TARGETS = ("redis", "mongodb", "neo4j", "elasticsearch")
 
 
-def build_sql(data, extend=False):
+def build_sql(data):
     parts = []
 
     def source(table, fields):
@@ -22,10 +21,9 @@ def build_sql(data, extend=False):
 
     def insert(table, fields, columns, expressions=None, joins=""):
         expressions = expressions or ", ".join("x." + column.strip() for column in columns.split(","))
-        conflict = "\nWHERE true\nON CONFLICT DO NOTHING" if extend else ""
         parts.append(
             f"INSERT INTO practice03.{table} ({columns})\nSELECT {expressions}\n"
-            f"FROM {source(table, fields)}\n{joins}{conflict};\n"
+            f"FROM {source(table, fields)}\n{joins};\n"
         )
 
     def mapping(table, fields, id_column, joins):
@@ -117,13 +115,6 @@ def build_sql(data, extend=False):
     mapping("schedule", schedule_fields,
             "s.id", schedule_join + "\nJOIN practice03.schedule s ON s.lecture_id=l.id AND s.group_id=g.id "
             "AND s.scheduled_date=x.scheduled_date AND s.starts_at=x.starts_at")
-    if extend:
-        parts.append(
-            "UPDATE practice03.schedule s SET status=x.status\n"
-            f"FROM {source('schedule', schedule_fields)}\n"
-            "JOIN pg_temp.map_schedule m ON m.input_key=x.key\n"
-            "WHERE s.id=m.id AND s.status='scheduled' AND x.status='completed';\n"
-        )
     insert("attendance",
            "week_start_date date, schedule_key text, student_email text, is_present boolean, "
            "recorded_at timestamptz, marked_by text, note text",
@@ -238,47 +229,35 @@ def build_projections(raw):
 
 
 def credentials():
-    text = (ROOT.parent / "docs/database_credentials.md").read_text(encoding="utf-8")
-    sections = dict(re.findall("## ([^\\n]+)\\n(.*?)(?=\\n## |\\Z)", text, re.S))
-
-    def field(section, name):
-        match = re.search(
-            "^- " + re.escape(name) + ": `([^`]+)`", sections[section], re.M
-        )
-        return match[1]
-
-    def value(key, section, name):
-        return os.environ.get("PRACTICE03_" + key) or field(section, name)
-
     return {
         "pg": dict(
-            host=value("PG_HOST", "PostgreSQL", "Host"),
+            host=os.getenv("PRACTICE03_PG_HOST", "localhost"),
             port=int(os.environ.get("PRACTICE03_PG_PORT", "5433")),
-            dbname=value("PG_DATABASE", "PostgreSQL", "Database"),
-            user=value("PG_USER", "PostgreSQL", "User"),
-            password=value("PG_PASSWORD", "PostgreSQL", "Password"),
+            dbname=os.environ["POSTGRES_DB"],
+            user=os.environ["POSTGRES_USER"],
+            password=os.environ["POSTGRES_PASSWORD"],
         ),
         "redis": dict(
-            host=value("REDIS_HOST", "Redis", "Host"),
-            port=int(value("REDIS_PORT", "Redis", "Port")),
-            password=value("REDIS_PASSWORD", "Redis", "Password"),
+            host=os.getenv("PRACTICE03_REDIS_HOST", "localhost"),
+            port=int(os.getenv("PRACTICE03_REDIS_PORT", "6379")),
+            password=os.environ["REDIS_PASSWORD"],
             db=3,
         ),
         "mongo": dict(
-            host=value("MONGO_HOST", "MongoDB", "Host"),
-            port=int(value("MONGO_PORT", "MongoDB", "Port")),
-            username=value("MONGO_USER", "MongoDB", "User"),
-            password=value("MONGO_PASSWORD", "MongoDB", "Password"),
+            host=os.getenv("PRACTICE03_MONGO_HOST", "localhost"),
+            port=int(os.getenv("PRACTICE03_MONGO_PORT", "27017")),
+            username=os.environ["MONGO_USER"],
+            password=os.environ["MONGO_PASSWORD"],
         ),
         "neo": dict(
-            host=value("NEO4J_HOST", "Neo4j", "Host"),
-            port=int(value("NEO4J_PORT", "Neo4j", "Bolt port")),
-            user=value("NEO4J_USER", "Neo4j", "User"),
-            password=value("NEO4J_PASSWORD", "Neo4j", "Password"),
+            host=os.getenv("PRACTICE03_NEO4J_HOST", "localhost"),
+            port=int(os.getenv("PRACTICE03_NEO4J_PORT", "7687")),
+            user=os.environ["NEO4J_USER"],
+            password=os.environ["NEO4J_PASSWORD"],
         ),
         "es": dict(
-            host=value("ES_HOST", "Elasticsearch", "Host"),
-            port=int(value("ES_PORT", "Elasticsearch", "HTTP port")),
+            host=os.getenv("PRACTICE03_ES_HOST", "localhost"),
+            port=int(os.getenv("PRACTICE03_ES_PORT", "9200")),
         ),
     }
 
@@ -307,23 +286,19 @@ def read_postgres(config):
 
 def sync_redis(client, projections):
     cards = projections["redis"]
-    old_keys = set(client.scan_iter()) - set(cards)
     with client.pipeline(transaction=True) as pipeline:
+        pipeline.flushdb()
         for key, fields in cards.items():
-            pipeline.delete(key)
             pipeline.hset(key, mapping=fields)
-        if old_keys:
-            pipeline.delete(*sorted(old_keys))
         pipeline.execute()
     return {"db": 3, "student_cards": len(cards), "ttl": "none"}
 
 
 def sync_mongo(client, projections):
-    from pymongo import ReplaceOne
     database = client["practice03"]
     documents = projections["mongo_universities"]
-    database.universities.bulk_write([ReplaceOne({"_id": row["_id"]}, row, upsert=True) for row in documents])
-    database.universities.delete_many({"_id": {"$nin": [row["_id"] for row in documents]}})
+    database.drop_collection("universities")
+    database.universities.insert_many(documents)
     database.universities.create_index("code", unique=True)
     for obsolete in ("groups", "lessons", "departments", "institutes", "courses"):
         database.drop_collection(obsolete)
@@ -373,9 +348,9 @@ def sync_es(client, projections):
         "title": {"type": "text", "analyzer": "russian"},
         "content_text": {"type": "text", "analyzer": "russian"}, "material_type": {"type": "keyword"}
     }
-    if not client.indices.exists(index=name):
-        client.indices.create(index=name, settings={"number_of_shards": 1, "number_of_replicas": 0},
-                              mappings={"dynamic": "strict", "properties": properties})
+    client.options(ignore_status=404).indices.delete(index=name)
+    client.indices.create(index=name, settings={"number_of_shards": 1, "number_of_replicas": 0},
+                          mappings={"dynamic": "strict", "properties": properties})
     rows = projections["es_materials"]
     bulk(client, ({"_index": name, "_id": str(row["id"]), "_source": row} for row in rows),
          chunk_size=200, raise_on_error=True)
@@ -401,6 +376,7 @@ def connect_targets(stack, selected, config):
             socket_timeout=30,
         )
         stack.callback(client.close)
+        client.ping()
         clients["redis"] = client
     if "mongodb" in selected:
         client = MongoClient(
@@ -410,6 +386,7 @@ def connect_targets(stack, selected, config):
             socketTimeoutMS=30000,
         )
         stack.callback(client.close)
+        client.admin.command("ping")
         clients["mongodb"] = client
     if "neo4j" in selected:
         neo = config["neo"]
@@ -420,11 +397,13 @@ def connect_targets(stack, selected, config):
             connection_acquisition_timeout=10,
         )
         stack.callback(driver.close)
+        driver.verify_connectivity()
         clients["neo4j"] = driver
     if "elasticsearch" in selected:
         es = config["es"]
         client = Elasticsearch(f"http://{es['host']}:{es['port']}", request_timeout=30)
         stack.callback(client.close)
+        client.info()
         clients["elasticsearch"] = client
     return clients
 
@@ -433,10 +412,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=["postgres", "others", "all"])
     parser.add_argument("--only", choices=TARGETS)
-    parser.add_argument("--extend", action="store_true", help="Дополнить PostgreSQL, сохраняя существующие записи и ID")
     args = parser.parse_args()
-    if args.extend and args.stage != "postgres":
-        parser.error("--extend применяется только к этапу postgres")
+    if args.only and args.stage != "others":
+        parser.error("--only применяется только к этапу others")
     config = {}
     try:
         config = credentials()
@@ -444,29 +422,26 @@ def main():
             from generate_data import main as generate
 
             generate()
-        if args.stage in ("postgres", "all"):
-            import psycopg
-
-            data = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
-            with psycopg.connect(**config["pg"], autocommit=True) as connection:
-                if args.stage == "all" and connection.execute(
-                    "SELECT to_regnamespace('practice03')"
-                ).fetchone()[0] is None:
-                    connection.execute((ROOT / "schema.sql").read_text(encoding="utf-8"), prepare=False)
-                connection.execute(build_sql(data, extend=args.extend or args.stage == "all"), prepare=False)
-            print("PostgreSQL заполнен.")
-        if args.stage in ("others", "all"):
-            data = read_postgres(config["pg"])
-            projections = build_projections(data)
+        with ExitStack() as stack:
             selected = (args.only,) if args.only else TARGETS
-            writers = {
-                "redis": sync_redis,
-                "mongodb": sync_mongo,
-                "neo4j": sync_neo,
-                "elasticsearch": sync_es,
-            }
-            with ExitStack() as stack:
-                clients = connect_targets(stack, selected, config)
+            clients = connect_targets(stack, selected, config) if args.stage != "postgres" else {}
+            if args.stage in ("postgres", "all"):
+                import psycopg
+
+                data = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
+                with psycopg.connect(**config["pg"], autocommit=True) as connection:
+                    connection.execute((ROOT / "schema.sql").read_text(encoding="utf-8"), prepare=False)
+                    connection.execute(build_sql(data), prepare=False)
+                print("PostgreSQL пересоздан и заполнен.")
+            if args.stage in ("others", "all"):
+                data = read_postgres(config["pg"])
+                projections = build_projections(data)
+                writers = {
+                    "redis": sync_redis,
+                    "mongodb": sync_mongo,
+                    "neo4j": sync_neo,
+                    "elasticsearch": sync_es,
+                }
                 for name in selected:
                     result = writers[name](clients[name], projections)
                     print(name, json.dumps(result, ensure_ascii=False))
