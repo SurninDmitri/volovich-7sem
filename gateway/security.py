@@ -26,7 +26,7 @@ def create_token():
     )
 
 
-def authenticated(token: Annotated[str, Depends(bearer)]):
+def authenticated(*, token: Annotated[str, Depends(bearer)]):
     try:
         payload = jwt.decode(
             token, SECRET, algorithms=['HS256'], issuer=ISSUER, audience=AUDIENCE,

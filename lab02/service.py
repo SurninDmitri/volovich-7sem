@@ -11,7 +11,7 @@ from pymongo import MongoClient
 ROOT = Path(__file__).resolve().parent
 
 
-def run_report(academic_year, semester):
+def build_classroom_report(*, academic_year, semester):
     path = ROOT.parent / 'practice03-storage/load_data.py'
     spec = importlib.util.spec_from_file_location('storage_configuration', path)
     module = importlib.util.module_from_spec(spec)

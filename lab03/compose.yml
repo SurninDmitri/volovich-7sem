@@ -1,20 +1,23 @@
-name: lab02-classrooms
+name: lab03
 
 services:
-  lab02:
-    container_name: lab02-classrooms
+  lab03:
+    container_name: lab03
     build:
       context: ..
-      dockerfile: lab02-classrooms/Dockerfile
-    image: volovich-lab02:local
+      dockerfile: lab03/Dockerfile
+    image: volovich-lab03:local
+    env_file: ../practice01-databases/all-in-one/.env
     environment:
       SERVICE_PUBLIC_KEY_FILE: /run/keys/service-public.pem
-      PRACTICE03_PG_HOST: host.docker.internal
-      PRACTICE03_NEO4J_HOST: host.docker.internal
-      PRACTICE03_MONGO_HOST: host.docker.internal
+      PRACTICE03_PG_HOST: postgres
+      PRACTICE03_PG_PORT: 5432
+      PRACTICE03_NEO4J_HOST: neo4j
+      PRACTICE03_MONGO_HOST: mongodb
+      PRACTICE03_REDIS_HOST: redis
     volumes:
-      - ../docs/database_credentials.md:/workspace/docs/database_credentials.md:ro
       - ../gateway/keys/service-public.pem:/run/keys/service-public.pem:ro
+    networks: [default, databases]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
@@ -26,3 +29,6 @@ networks:
   default:
     external: true
     name: volovich-labs
+  databases:
+    external: true
+    name: all-in-one_default

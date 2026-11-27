@@ -18,7 +18,7 @@ Person(user, "Пользователь")
 System_Boundary(system, "Учебная аналитика") {
   Container(setup, "practice03-data-init", "Python", "Подготовка данных")
   Container(gateway, "api-gateway", "FastAPI", "Вход и маршрутизация")
-  Container(lab, "lab03-hours", "FastAPI", "Учёт лекционных часов")
+  Container(lab, "lab03", "FastAPI", "Учёт лекционных часов")
   ContainerDb(pg, "PostgreSQL\npractice01-postgres", "", "Посещаемость и резерв карточек")
   ContainerDb(neo, "Neo4j\npractice01-neo4j", "", "Группы, занятия, слушатели")
   ContainerDb(mongo, "MongoDB\npractice01-mongodb", "", "Курсы и теги лекций")
@@ -44,10 +44,10 @@ Rel(lab, pg, "Посещаемость / промах кэша", "PostgreSQL")
 @startuml
 !include <C4/C4_Component>
 Container(gateway, "api-gateway", "FastAPI")
-Container_Boundary(lab, "lab03-hours") {
-  Component(api, "HTTP API", "api.py")
-  Component(auth, "Проверка сервисного JWT", "api.py")
-  Component(report, "Учёт лекционных часов", "report.py")
+Container_Boundary(lab, "lab03") {
+  Component(api, "HTTP API", "main.py")
+  Component(auth, "Проверка сервисного JWT", "main.py")
+  Component(report, "Учёт лекционных часов", "service.py")
 }
 ContainerDb(pg, "PostgreSQL", "", "Посещаемость и резерв карточек")
 ContainerDb(neo, "Neo4j", "", "Группы, занятия, слушатели")

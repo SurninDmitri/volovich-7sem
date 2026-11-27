@@ -14,14 +14,14 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.security import OAuth2PasswordBearer
 from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
 
-from report import run_report
+from service import build_attendance_report
 
 SERVICE_PUBLIC_KEY = load_pem_public_key(Path(os.environ['SERVICE_PUBLIC_KEY_FILE']).read_bytes())
 bearer = OAuth2PasswordBearer(tokenUrl='token')
 app = FastAPI(title='Лабораторная №1', docs_url=None, redoc_url=None, openapi_url=None)
 
 
-def authenticated_service(token: Annotated[str, Depends(bearer)]):
+def authenticated_service(*, token: Annotated[str, Depends(bearer)]):
     try:
         payload = jwt.decode(
             token, SERVICE_PUBLIC_KEY, algorithms=['RS256'], issuer='gateway', audience='lab01',
@@ -40,12 +40,12 @@ def health():
 
 
 @app.get('/reports/attendance', dependencies=[Depends(authenticated_service)])
-def attendance(term: Annotated[str, Query(min_length=1, max_length=200)], date_from: date, date_to: date):
+def attendance(*, term: Annotated[str, Query(min_length=1, max_length=200)], date_from: date, date_to: date):
     term = ' '.join(term.split())
     if not term or date_from > date_to:
         raise HTTPException(422, 'Укажите непустой термин и период: date_from <= date_to')
     try:
-        return run_report(term, date_from, date_to)
+        return build_attendance_report(term=term, date_from=date_from, date_to=date_to)
     except RuntimeError as error:
         raise HTTPException(409, str(error))
     except (psycopg.Error, RedisError, TransportError, ApiError, Neo4jError, ServiceUnavailable, SessionExpired):

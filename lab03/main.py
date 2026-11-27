@@ -10,18 +10,19 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.security import OAuth2PasswordBearer
 from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
 from pymongo.errors import PyMongoError
+from redis.exceptions import RedisError
 
-from report import run_report
+from service import build_hours_report
 
 SERVICE_PUBLIC_KEY = load_pem_public_key(Path(os.environ['SERVICE_PUBLIC_KEY_FILE']).read_bytes())
 bearer = OAuth2PasswordBearer(tokenUrl='token')
-app = FastAPI(title='Лабораторная №2', docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title='Лабораторная №3', docs_url=None, redoc_url=None, openapi_url=None)
 
 
-def authenticated_service(token: Annotated[str, Depends(bearer)]):
+def authenticated_service(*, token: Annotated[str, Depends(bearer)]):
     try:
         payload = jwt.decode(
-            token, SERVICE_PUBLIC_KEY, algorithms=['RS256'], issuer='gateway', audience='lab02',
+            token, SERVICE_PUBLIC_KEY, algorithms=['RS256'], issuer='gateway', audience='lab03',
             options={'require': ['sub', 'exp', 'iat', 'iss', 'aud']},
         )
         if payload['sub'] != 'gateway':
@@ -36,15 +37,15 @@ def health():
     return {'status': 'ok'}
 
 
-@app.get('/reports/classrooms', dependencies=[Depends(authenticated_service)])
-def classrooms(
-    academic_year: Annotated[int, Query(ge=1900, le=2200)],
-    semester: Annotated[int, Query(ge=1, le=12)],
-):
+@app.get('/reports/hours', dependencies=[Depends(authenticated_service)])
+def hours(*, group_code: Annotated[str, Query(min_length=1, max_length=32)]):
+    group_code = group_code.strip()
+    if not group_code:
+        raise HTTPException(422, 'Укажите код группы')
     try:
-        return run_report(academic_year, semester)
+        return build_hours_report(group_code=group_code)
     except RuntimeError as error:
         raise HTTPException(409, str(error))
-    except (psycopg.Error, Neo4jError, ServiceUnavailable, SessionExpired, PyMongoError):
+    except (psycopg.Error, Neo4jError, ServiceUnavailable, SessionExpired, PyMongoError, RedisError):
         logging.exception('Не удалось прочитать хранилища')
         raise HTTPException(503, 'Хранилище недоступно. Проверьте контейнеры и данные.')

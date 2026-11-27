@@ -1,20 +1,19 @@
-name: lab01-attendance
+name: lab02
 
 services:
-  lab01:
-    container_name: lab01-attendance
+  lab02:
+    container_name: lab02
     build:
       context: ..
-      dockerfile: lab01-attendance/Dockerfile
-    image: volovich-lab01:local
+      dockerfile: lab02/Dockerfile
+    image: volovich-lab02:local
     env_file: ../practice01-databases/all-in-one/.env
     environment:
       SERVICE_PUBLIC_KEY_FILE: /run/keys/service-public.pem
       PRACTICE03_PG_HOST: postgres
       PRACTICE03_PG_PORT: 5432
-      PRACTICE03_REDIS_HOST: redis
       PRACTICE03_NEO4J_HOST: neo4j
-      PRACTICE03_ES_HOST: elasticsearch
+      PRACTICE03_MONGO_HOST: mongodb
     volumes:
       - ../gateway/keys/service-public.pem:/run/keys/service-public.pem:ro
     networks: [default, databases]

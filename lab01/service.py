@@ -21,7 +21,7 @@ def configuration():
     return module.credentials()
 
 
-def search_materials(client, term):
+def search_materials(*, client, term):
     query = {
         "query": {"multi_match": {"query": term, "fields": ["title", "content_text"]}},
         "_source": ["lecture_id"],
@@ -30,7 +30,7 @@ def search_materials(client, term):
     return sorted({material["_source"]["lecture_id"] for material in materials})
 
 
-def expected_students(driver, lecture_ids, date_from, date_to):
+def expected_students(*, driver, lecture_ids, date_from, date_to):
     query = (ROOT / "queries/expected.cypher").read_text()
     with driver.session(
         database="neo4j", default_access_mode="READ"
@@ -43,7 +43,7 @@ def expected_students(driver, lecture_ids, date_from, date_to):
         ).data()
 
 
-def select_attendance(connection, events, date_from, date_to):
+def calculate_attendance(*, connection, events, date_from, date_to):
     query = (ROOT / "queries/attendance.sql").read_text()
     rows = connection.execute(
         query,
@@ -61,7 +61,7 @@ def select_attendance(connection, events, date_from, date_to):
     return [row for row in rows if row["attendance_percent"] is not None]
 
 
-def enrich_students(cache, rows):
+def enrich_students(*, cache, rows):
     with cache.pipeline(transaction=False) as pipeline:
         for row in rows:
             pipeline.hgetall(row["record_book"])
@@ -93,7 +93,7 @@ def enrich_students(cache, rows):
     return result
 
 
-def run_report(term, date_from, date_to):
+def build_attendance_report(*, term, date_from, date_to):
     import psycopg
     from psycopg.rows import dict_row
     import redis
@@ -115,10 +115,10 @@ def run_report(term, date_from, date_to):
         )) as cache,
         psycopg.connect(**config["pg"], row_factory=dict_row, connect_timeout=5) as connection,
     ):
-        lecture_ids = search_materials(es, term)
-        events = expected_students(neo, lecture_ids, date_from, date_to)
-        rows = select_attendance(connection, events, date_from, date_to)
-        students = enrich_students(cache, rows)
+        lecture_ids = search_materials(client=es, term=term)
+        events = expected_students(driver=neo, lecture_ids=lecture_ids, date_from=date_from, date_to=date_to)
+        rows = calculate_attendance(connection=connection, events=events, date_from=date_from, date_to=date_to)
+        students = enrich_students(cache=cache, rows=rows)
     return {
         "parameters": {
             "term": term,
@@ -151,7 +151,7 @@ def parse_arguments():
 def main():
     args = parse_arguments()
     try:
-        report = run_report(args.term, args.date_from, args.date_to)
+        report = build_attendance_report(term=args.term, date_from=args.date_from, date_to=args.date_to)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n"

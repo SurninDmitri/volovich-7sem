@@ -12,7 +12,7 @@ from pymongo import MongoClient
 ROOT = Path(__file__).resolve().parent
 
 
-def read_students(cache, expected, pg_config):
+def load_student_cards(*, cache, expected, pg_config):
     record_books = sorted(expected)
     with cache.pipeline(transaction=False) as pipeline:
         for record_book in record_books:
@@ -50,7 +50,7 @@ def read_students(cache, expected, pg_config):
     return students
 
 
-def run_report(group_code):
+def build_hours_report(*, group_code):
     path = ROOT.parent / 'practice03-storage/load_data.py'
     spec = importlib.util.spec_from_file_location('storage_configuration', path)
     module = importlib.util.module_from_spec(spec)
@@ -76,7 +76,7 @@ def run_report(group_code):
     with closing(redis.Redis(
         **config['redis'], decode_responses=True, socket_connect_timeout=5, socket_timeout=5,
     )) as cache:
-        students = read_students(cache, expected, config['pg'])
+        students = load_student_cards(cache=cache, expected=expected, pg_config=config['pg'])
     course_path = 'institutes.departments.specialties.courses'
     with MongoClient(**config['mongo'], serverSelectionTimeoutMS=5000, socketTimeoutMS=30000) as mongo:
         documents = mongo.practice03.universities.aggregate([

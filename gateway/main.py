@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.security import OAuth2PasswordRequestForm
 
-from auth import TOKEN_MINUTES, USERNAME, authenticated, create_token
+from security import TOKEN_MINUTES, USERNAME, authenticated, create_token
 
 PASSWORD = os.environ["AUTH_PASSWORD"]
 LAB01_URL = os.environ["LAB01_URL"]
@@ -25,7 +25,7 @@ app = FastAPI(
 )
 
 
-def create_service_token(audience):
+def issue_service_token(*, audience):
     now = datetime.now(timezone.utc)
     return jwt.encode(
         {
@@ -46,7 +46,7 @@ def health():
 
 
 @app.post("/token", tags=["Вход"])
-def login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
+def login(*, form: Annotated[OAuth2PasswordRequestForm, Depends()]):
     username_ok = secrets.compare_digest(
         form.username.encode(), USERNAME.encode()
     )
@@ -73,6 +73,7 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
     dependencies=[Depends(authenticated)],
 )
 def attendance(
+    *,
     term: Annotated[
         str, Query(min_length=1, max_length=200, examples=["целостность"])
     ],
@@ -84,14 +85,14 @@ def attendance(
         raise HTTPException(
             422, "Укажите непустой термин и период: date_from <= date_to"
         )
-    return forward_report(
-        f"{LAB01_URL}/reports/attendance",
-        {
+    return request_lab_report(
+        url=f"{LAB01_URL}/reports/attendance",
+        parameters={
             "term": term,
             "date_from": date_from.isoformat(),
             "date_to": date_to.isoformat(),
         },
-        "lab01",
+        audience="lab01",
     )
 
 
@@ -102,13 +103,14 @@ def attendance(
     dependencies=[Depends(authenticated)],
 )
 def classrooms(
+    *,
     academic_year: Annotated[int, Query(ge=1900, le=2200, examples=[2026])],
     semester: Annotated[int, Query(ge=1, le=12, examples=[5])],
 ):
-    return forward_report(
-        f"{LAB02_URL}/reports/classrooms",
-        {"academic_year": academic_year, "semester": semester},
-        "lab02",
+    return request_lab_report(
+        url=f"{LAB02_URL}/reports/classrooms",
+        parameters={"academic_year": academic_year, "semester": semester},
+        audience="lab02",
     )
 
 
@@ -119,6 +121,7 @@ def classrooms(
     dependencies=[Depends(authenticated)],
 )
 def hours(
+    *,
     group_code: Annotated[
         str, Query(min_length=1, max_length=32, examples=["БСБО-16-23"])
     ],
@@ -126,18 +129,18 @@ def hours(
     group_code = group_code.strip()
     if not group_code:
         raise HTTPException(422, "Укажите код группы")
-    return forward_report(
-        f"{LAB03_URL}/reports/hours", {"group_code": group_code}, "lab03"
+    return request_lab_report(
+        url=f"{LAB03_URL}/reports/hours", parameters={"group_code": group_code}, audience="lab03"
     )
 
 
-def forward_report(url, parameters, audience):
+def request_lab_report(*, url, parameters, audience):
     try:
         response = httpx.get(
             url,
             params=parameters,
             headers={
-                "Authorization": f"Bearer {create_service_token(audience)}"
+                "Authorization": f"Bearer {issue_service_token(audience=audience)}"
             },
             timeout=120,
         )
