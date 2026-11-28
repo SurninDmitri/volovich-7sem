@@ -1,0 +1,11 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 14, "wrappingWidth": 420}}}%%
+flowchart LR
+    DB[("Redis · DB 3")]
+    KEY["Ключ: record_book<br/>Номер зачётной книжки"]
+    HASH["Значение: Hash · 10 полей<br/>id, group_id, record_book<br/>last_name, first_name, patronymic<br/>email, phone<br/>enrollment_date, status"]
+    TTL["TTL = -1<br/>Срок действия не установлен"]
+    DB --> KEY
+    KEY --> HASH
+    KEY --> TTL
+    class DB,KEY,HASH,TTL plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111

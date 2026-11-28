@@ -1,0 +1,21 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 14, "wrappingWidth": 420}}}%%
+flowchart TB
+    D["Department"]
+    SP["Specialty"]
+    C["Course"]
+    L["Lecture"]
+    G["Group"]
+    ST["Student"]
+    SC["Schedule<br/>scheduled_date, week_start_date<br/>starts_at, ends_at, classroom<br/>teacher_name, status"]
+    D -->|"TRAINS_FOR<br/>is_primary"| SP
+    D -->|"TEACHES"| C
+    C -->|"IN_SPECIALTY"| SP
+    C -->|"HAS_LESSON"| L
+    ST -->|"ENROLLED_IN"| C
+    ST -->|"MEMBER_OF"| G
+    G -->|"STUDIES_SPECIALTY"| SP
+    G -->|"HAS_SCHEDULE"| SC
+    SC -->|"FOR_LECTURE"| L
+    ST ==>|"ATTENDANCE<br/>is_present, week_start_date"| SC
+    class D,SP,C,L,G,ST,SC plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111

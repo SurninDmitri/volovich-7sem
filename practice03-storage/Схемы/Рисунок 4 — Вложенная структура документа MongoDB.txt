@@ -1,0 +1,11 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 14, "wrappingWidth": 420}}}%%
+flowchart TB
+    U["practice03.universities<br/>Документ университета<br/>_id = id; id, code, name<br/>short_name, address, website"]
+    I["institutes[]<br/>id, code, name"]
+    D["departments[]<br/>id, code, name"]
+    S["specialties[]<br/>id, code, name<br/>degree_level, duration_years, is_primary"]
+    C["courses[]<br/>id, code, title, description<br/>academic_year_start, semester, is_elective"]
+    L["lectures[]<br/>id, title, annotation, lesson_type<br/>order_number, academic_hours<br/>tags, requires_equipment"]
+    U --> I --> D --> S --> C --> L
+    class U,I,D,S,C,L plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111

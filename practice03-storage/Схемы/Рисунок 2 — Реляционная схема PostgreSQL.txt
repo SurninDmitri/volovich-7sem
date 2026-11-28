@@ -1,0 +1,122 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 14, "wrappingWidth": 420}}}%%
+erDiagram
+    direction LR
+    universities {
+        integer id PK
+        varchar(32) code UK
+        text name
+        text short_name
+        text address
+        text website
+    }
+    institutes {
+        integer id PK
+        integer university_id FK
+        varchar(32) code
+        text name
+    }
+    departments {
+        integer id PK
+        integer institute_id FK
+        varchar(32) code
+        text name
+    }
+    specialties {
+        integer id PK
+        varchar(20) code UK
+        text name
+        varchar(12) degree_level
+        smallint duration_years
+    }
+    department_specialties {
+        integer department_id PK,FK
+        integer specialty_id PK,FK
+        boolean is_primary
+    }
+    study_groups {
+        integer id PK
+        integer specialty_id FK
+        integer department_id FK
+        varchar(32) code UK
+        text training_profile
+        smallint enrollment_year
+        text curator_name
+        integer group_leader_student_id FK,UK
+    }
+    students {
+        integer id PK
+        integer group_id FK
+        varchar(20) record_book UK
+        text last_name
+        text first_name
+        text patronymic
+        text email
+        varchar(32) phone
+        date enrollment_date
+        varchar(16) status
+    }
+    courses {
+        integer id PK
+        integer specialty_id FK
+        integer department_id FK
+        varchar(64) code
+        text title
+        text description
+        smallint academic_year_start
+        smallint semester
+        boolean is_elective
+    }
+    lectures {
+        integer id PK
+        integer course_id FK
+        text title
+        text annotation
+        varchar(8) lesson_type
+        smallint order_number
+        smallint academic_hours
+        text[] tags
+        boolean requires_equipment
+    }
+    lecture_materials {
+        integer id PK
+        integer lecture_id FK
+        varchar(16) material_type
+        text title
+        smallint position
+        jsonb metadata
+    }
+    schedule {
+        integer id PK
+        integer lecture_id FK
+        integer group_id FK
+        date scheduled_date
+        date week_start_date
+        time starts_at
+        time ends_at
+        varchar(50) classroom
+        text teacher_name
+        varchar(12) status
+    }
+    attendance {
+        date week_start_date PK,FK
+        integer schedule_id PK,FK
+        integer student_id PK,FK
+        boolean is_present
+        timestamptz recorded_at
+        text marked_by
+        text note
+    }
+    universities ||..o{ institutes : university_id
+    institutes ||..o{ departments : institute_id
+    departments ||--o{ department_specialties : department_id
+    specialties ||--o{ department_specialties : specialty_id
+    department_specialties ||..o{ study_groups : "department_id + specialty_id"
+    department_specialties ||..o{ courses : "department_id + specialty_id"
+    study_groups ||..o{ students : group_id
+    students |o..o| study_groups : group_leader_student_id
+    courses ||..o{ lectures : course_id
+    lectures ||..o{ lecture_materials : lecture_id
+    study_groups ||..o{ schedule : group_id
+    lectures ||..o{ schedule : lecture_id
+    students ||--o{ attendance : student_id
+    schedule ||--o{ attendance : "schedule_id + week_start_date"

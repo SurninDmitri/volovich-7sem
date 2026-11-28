@@ -1,0 +1,15 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 14, "wrappingWidth": 420}}}%%
+flowchart LR
+    PG[("PostgreSQL · practice03<br/>12 таблиц учебного процесса<br/>Структура вуза, студенты, курсы,<br/>расписание и посещаемость;<br/>карточки материалов без полных текстов")]
+    R[("Redis · DB 3<br/>Полные карточки студентов<br/>Hash по record_book; без срока действия")]
+    M[("MongoDB · practice03.universities<br/>Вуз → институты → кафедры →<br/>направления → курсы → занятия")]
+    N[("Neo4j · Practice03<br/>Учебные связи и расписание<br/>Копия отметок Student → Schedule<br/>ATTENDANCE: is_present, week_start_date")]
+    E[("Elasticsearch · practice03_materials<br/>Полные тексты и метаданные материалов<br/>Поиск по title и content_text")]
+    TEXTS["materials.json<br/>Полные тексты материалов"]
+    PG -->|"Карточки студентов"| R
+    PG -->|"Вложенная проекция"| M
+    PG -->|"Связи и копия отметок"| N
+    PG -->|"ID и метаданные"| E
+    TEXTS -->|"content_text"| E
+    class PG,R,M,N,E,TEXTS plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111

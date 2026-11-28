@@ -1,0 +1,8 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "16px", "primaryColor": "#ffffff", "primaryTextColor": "#111111", "primaryBorderColor": "#333333", "lineColor": "#333333", "edgeLabelBackground": "#ffffff", "clusterBkg": "#ffffff", "clusterBorder": "#777777"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 35, "rankSpacing": 45, "diagramPadding": 20, "padding": 14, "wrappingWidth": 420}}}%%
+flowchart LR
+    INDEX[("Elasticsearch<br/>practice03_materials")]
+    DOC["Документ материала<br/>_id = lecture_materials.id<br/>id: long; lecture_id: long; course_id: long<br/>title: text; content_text: text<br/>material_type: keyword"]
+    ANALYZER["Анализатор russian<br/>для title и content_text"]
+    INDEX --> DOC --> ANALYZER
+    class INDEX,DOC,ANALYZER plain
+    classDef plain fill:#ffffff,stroke:#333333,color:#111111
