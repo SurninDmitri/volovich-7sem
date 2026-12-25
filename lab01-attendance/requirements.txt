@@ -1,0 +1,7 @@
+psycopg[binary]==3.3.6
+redis==8.1.0
+neo4j==6.4.0
+elasticsearch==8.16.0
+fastapi==0.115.6
+uvicorn==0.34.0
+PyJWT[crypto]==2.10.1

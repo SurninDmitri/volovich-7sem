@@ -1,0 +1,297 @@
+{
+  "verified_at": "2026-12-20T19:32:49+03:00",
+  "project": "architecture-labs",
+  "practice01": {
+    "status": "passed",
+    "clean_volumes": true,
+    "healthy_services": [
+      "postgres",
+      "redis",
+      "mongodb",
+      "neo4j",
+      "elasticsearch"
+    ],
+    "volume_mounts_and_container_logs": "verified",
+    "verified_at": "2026-12-15T11:03:15+03:00"
+  },
+  "practice02": {
+    "status": "passed",
+    "crud": {
+      "elasticsearch": {
+        "status": "passed",
+        "cleanup": "Индекс существует после удаления: False"
+      },
+      "mongodb": {
+        "status": "passed",
+        "cleanup": "База practice02 удалена."
+      },
+      "neo4j": {
+        "status": "passed",
+        "cleanup": "Количество узлов после очистки графа: 0"
+      },
+      "postgresql": {
+        "status": "passed",
+        "cleanup": "Схема practice02 удалена."
+      },
+      "redis": {
+        "status": "passed",
+        "cleanup": "Количество ключей после FLUSHDB: 0"
+      }
+    },
+    "neo4j_constraints": "Neo4j: ПР2 - 0 ограничений, ПР3 - 7 сохранённых ограничений.",
+    "verified_at": "2026-12-15T11:03:15+03:00"
+  },
+  "practice03": {
+    "status": "passed",
+    "generate_and_load": "data-init",
+    "postgres_total_rows": 44438,
+    "attendance_partitions": 32,
+    "projections_before_cdc": {
+      "redis": {
+        "student_cards": 1029,
+        "connector_checkpoints": 0
+      },
+      "elasticsearch": {
+        "materials": 1824,
+        "search_integrity": {
+          "title": 24,
+          "content_text": 96
+        }
+      },
+      "mongodb": {
+        "universities": 1,
+        "groups": 41
+      },
+      "neo4j": {
+        "nodes": 4148,
+        "relationships": 39553
+      }
+    },
+    "integrity": [
+      "duplicate attendance rejected",
+      "missing schedule rejected"
+    ],
+    "verified_at": "2026-12-15T11:03:15+03:00"
+  },
+  "postgresql": {
+    "settings": {
+      "wal_level": "logical",
+      "max_wal_senders": "2",
+      "max_replication_slots": "1",
+      "wal_keep_size": "0"
+    },
+    "publication": {
+      "name": "pub",
+      "schema": "practice03",
+      "publish_via_partition_root": true
+    },
+    "replica_identity_full": [
+      "students"
+    ],
+    "replica_identity_default_relations": 43,
+    "slot": {
+      "name": "architecture_labs_cdc_slot",
+      "plugin": "pgoutput",
+      "type": "logical",
+      "active": true
+    },
+    "wal2json_installed": false,
+    "max_row_bytes": {
+      "lecture_materials": 254,
+      "courses": 709
+    }
+  },
+  "reports": {
+    "baseline": "labs.json",
+    "baseline_sha256": "fb5651366a746ea3186a28a3ba3deefda85d63f7e36cf352fdbd75e125acbd6c",
+    "match": [
+      "before CDC reset",
+      "after Initial Snapshot",
+      "after Lab 4 cleanup",
+      "after Kafka Connect container restart",
+      "after Lab 5 cleanup"
+    ],
+    "lab01_students": 10,
+    "lab02_classes": 78,
+    "lab02_listener_counts": {
+      "25": 66,
+      "75": 4,
+      "100": 8
+    },
+    "lab03_rows": 145,
+    "lab03_planned_hours": 2320,
+    "lab03_attended_hours": 1210,
+    "jwt": {
+      "valid": 200,
+      "missing": 401,
+      "damaged": 401,
+      "wrong_credentials": 401
+    },
+    "bad_parameters": 422,
+    "unknown_group": "200, empty students",
+    "lab02_course_id": 17
+  },
+  "initial_snapshot": {
+    "status": "passed",
+    "sample_event": {
+      "op": "r",
+      "schema": "practice03",
+      "table": "attendance"
+    },
+    "total_topics": 20,
+    "partitions_per_topic": 1,
+    "replicas_per_topic": 1,
+    "topic_offsets_after_snapshot": {
+      "cdc.practice03.attendance": 38456,
+      "cdc.practice03.courses": 19,
+      "cdc.practice03.department_specialties": 2,
+      "cdc.practice03.departments": 2,
+      "cdc.practice03.institutes": 7,
+      "cdc.practice03.lecture_materials": 1824,
+      "cdc.practice03.lectures": 304,
+      "cdc.practice03.schedule": 2752,
+      "cdc.practice03.specialties": 1,
+      "cdc.practice03.students": 1029,
+      "cdc.practice03.study_groups": 41,
+      "cdc.practice03.universities": 1,
+      "practice03_materials": 1824,
+      "practice03_student_cards_delete": 0,
+      "practice03_student_cards_upsert": 1029
+    },
+    "projections": {
+      "redis": {
+        "student_cards": 1029,
+        "connector_checkpoints": 2
+      },
+      "elasticsearch": {
+        "materials": 1824,
+        "search_integrity": {
+          "title": 24,
+          "content_text": 96
+        },
+        "table_indices": {
+          "attendance": 38456,
+          "courses": 19,
+          "department_specialties": 2,
+          "departments": 2,
+          "institutes": 7,
+          "lectures": 304,
+          "schedule": 2752,
+          "specialties": 1,
+          "students": 1029,
+          "study_groups": 41,
+          "universities": 1
+        }
+      },
+      "mongodb": {
+        "universities": 1,
+        "groups": 41,
+        "departments_cdc": 2
+      },
+      "neo4j": {
+        "nodes": 4148,
+        "relationships": 39553,
+        "attended": 32635
+      }
+    },
+    "reset": [
+      "CDC consumer groups",
+      "CDC data and Connect internal topics",
+      "PostgreSQL logical slot",
+      "target projections"
+    ],
+    "table_index_documents_compared": 42614
+  },
+  "redis_sink": {
+    "version": "0.9.1",
+    "archive_sha256": "8029b71a842445c107359dac0774b3e232cbdf84a48fae3516f02402745daf66",
+    "stock_archive_match": true,
+    "student_cards": 1029,
+    "connector_checkpoint_keys": 2,
+    "archive_verified_at": "2026-12-15T11:03:15+03:00"
+  },
+  "lab04": {
+    "status": "passed",
+    "checks": [
+      "[PASS] PostgreSQL: architecture_labs_cdc_slot, pgoutput, logical, active",
+      "[PASS] INSERT student id=1036, rb=99Т0001 -> Redis Hash & ES synced",
+      "[PASS] UPDATE student rb 99Т0001->99Т0002, phone->NULL -> Redis & ES synced",
+      "[PASS] DELETE student -> removed from Redis and ES",
+      "[PASS] INSERT material id=1829 -> Lab 1 found 10 students",
+      "[PASS] UPDATE title with unchanged JSONB metadata",
+      "[PASS] UPDATE metadata with unchanged title -> Lab 1 found 10 students",
+      "[PASS] Missing file retry succeeded after file creation (id=1830)",
+      "[PASS] DELETE materials (with files already removed) -> removed from ES (count back to 1824)",
+      "[PASS] Attendance (week=2026-11-02, schedule=57, student=851) INSERT/UPDATE/DELETE"
+    ],
+    "lectures_default": [
+      "Lecture 305 course 1 Neo4j and ES OK",
+      "Lecture 305 course 2 Neo4j and ES OK",
+      "Lecture 305 deleted"
+    ]
+  },
+  "lab05": {
+    "status": "passed",
+    "checks": [
+      "[PASS] Lab 1, Lab 2, and Lab 3 match baselines",
+      "[PASS] Department id=2 renamed in Lab 2 via CDC and restored",
+      "[PASS] Student id=1037 added to БСБО-11-24 -> MEMBER_OF created, listeners increased",
+      "[PASS] Student transferred БСБО-11-24->БСБО-16-23 -> old MEMBER_OF deleted, Lab 3 includes 99Л5001",
+      "[PASS] Attendance INSERT is_present=false -> no ATTENDED edge",
+      "[PASS] Attendance UPDATE false->true -> ATTENDED created & Lab 3 attended_hours=2",
+      "[PASS] Attendance UPDATE true->false -> ATTENDED deleted",
+      "[PASS] Attendance INSERT is_present=true -> ATTENDED created",
+      "[PASS] Attendance DELETE -> ATTENDED deleted",
+      "[PASS] Student DELETE -> removed from Neo4j and Redis",
+      "[PASS] MongoDB standard PostgresHandler INSERT/UPDATE/DELETE verified on departments_cdc",
+      "[PASS] Department UPDATE preserved embedded specialty and group id=46",
+      "[PASS] Study group UPDATE updated embedded object in-place without duplicates",
+      "[PASS] Study group moved department 8->1 in MongoDB universities",
+      "[PASS] Study group, link, and department DELETE verified in MongoDB and Neo4j",
+      "[PASS] Connectors restarted cleanly and continued processing new WAL events",
+      "[PASS] All three lab reports restored to exact baseline"
+    ]
+  },
+  "restart": {
+    "status": "passed",
+    "container": "cdc-connect",
+    "saved_volumes": true,
+    "started_before": "2026-12-20T16:27:46.648617756Z",
+    "started_after": "2026-12-20T16:31:18.348600298Z",
+    "running_connector_tasks": 8,
+    "final_consumer_lag": 0,
+    "unchanged_topic_end_offsets": 15,
+    "initial_snapshots_in_worker_log": 1,
+    "snapshot_after_restart": "SKIPPED",
+    "shutdown_warning": "elasticsearch-tables-sink-0 exceeded the 5000 ms worker shutdown timeout. Task resumed and all 11 indices matched PostgreSQL.",
+    "same_projections": true,
+    "handler": "UniversityHierarchyCdcHandler",
+    "first_change": {
+      "table": "practice03.departments",
+      "id": 2,
+      "course_id": 17,
+      "field": "course.department",
+      "original": "Разработка программных решений и системное программирование",
+      "temporary_suffix": " (CDC)",
+      "only_department_changed": true,
+      "restored": true
+    }
+  },
+  "diagrams": {
+    "plantuml_rendered": 25,
+    "dot_rendered": 9,
+    "svg_rendered": 19,
+    "docx_pdf_pairs": 4,
+    "pdf_pages": [
+      12,
+      12,
+      10,
+      14
+    ],
+    "verified_at": "2026-12-15T11:03:15+03:00"
+  },
+  "cdc_diagrams": {
+    "plantuml_rendered": 4,
+    "dot_rendered": 1
+  }
+}

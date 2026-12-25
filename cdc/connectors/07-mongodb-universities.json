@@ -1,0 +1,17 @@
+{
+  "name": "mongodb-universities-sink",
+  "config": {
+    "connector.class": "com.mongodb.kafka.connect.MongoSinkConnector",
+    "tasks.max": "1",
+    "topics": "cdc.practice03.universities,cdc.practice03.institutes,cdc.practice03.departments,cdc.practice03.specialties,cdc.practice03.department_specialties,cdc.practice03.study_groups",
+    "connection.uri": "mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/?authSource=admin",
+    "hierarchy.connection.uri": "mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/?authSource=admin",
+    "database": "${MONGO_DATABASE}",
+    "collection": "universities",
+    "change.data.capture.handler": "ru.mirea.cdc.UniversityHierarchyCdcHandler",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "checked_at": "2026-12-25T14:00:14.821183+00:00",
+  "author": "Сурнин Дмитрий Сергеевич, БСБО-16-23",
+  "upstream": {
+    "repository": "https://github.com/1dober1/volovich",
+    "commit": "ac30ff726e2322e91f4d01e09e0640bda0203921"
+  },
+  "checks": {
+    "practice01_databases": "PASS: five healthy database containers",
+    "practice02_crud": "PASS: all five CRUD scripts returned exit code 0",
+    "practice03_load": "PASS: generated dataset hash matches upstream; initial load and exact projection comparison passed",
+    "labs01_03": "PASS: exact baseline comparison, authentication and input validation",
+    "lab04": {
+      "status": "PASS",
+      "pass_messages": 10
+    },
+    "lab05": {
+      "status": "PASS",
+      "pass_messages": 17
+    },
+    "connectors": "PASS: all eight connectors and tasks RUNNING",
+    "post_cleanup_projections": "PASS: exact comparison with PostgreSQL",
+    "post_cleanup_reports": "PASS: all three responses equal results/labs.json"
+  },
+  "report_rows": {
+    "lab01": 10,
+    "lab02": 78,
+    "lab03": 145
+  },
+  "hours": {
+    "planned": 2320,
+    "attended": 1210
+  },
+  "projections": {
+    "redis": {
+      "student_cards": 1029,
+      "connector_checkpoints": 2
+    },
+    "elasticsearch": {
+      "materials": 1824,
+      "search_integrity": {
+        "title": 24,
+        "content_text": 96
+      },
+      "table_indices": {
+        "attendance": 38456,
+        "courses": 19,
+        "department_specialties": 2,
+        "departments": 2,
+        "institutes": 7,
+        "lectures": 304,
+        "schedule": 2752,
+        "specialties": 1,
+        "students": 1029,
+        "study_groups": 41,
+        "universities": 1
+      }
+    },
+    "mongodb": {
+      "universities": 1,
+      "groups": 41
+    },
+    "neo4j": {
+      "nodes": 4148,
+      "relationships": 39553
+    }
+  },
+  "runtime_notes": [
+    "Kafka Connect built successfully from the upstream Dockerfile.connect, including the Maven-built custom MongoDB handler; the running container was recreated from this image before final tests.",
+    "The direct Lab 2 pip download timed out. Its runtime was built with already installed dependencies matching every pinned version exactly; application source and upstream Dockerfile are unchanged.",
+    "Docker Hub pulls of ZooKeeper and Schema Registry timed out. The local run used the ZooKeeper distribution from cp-kafka:7.6.1 and Schema Registry distribution from the existing cp-kafka-connect:7.6.1-based image, with local startup configuration. Standard upstream Compose configuration is unchanged. Local launch overrides are kept under .tools/."
+  ],
+  "source_comparison": "All application code, SQL/Cypher, connector configurations and diagram sources match the upstream commit. Changes are personalized reports, README/.gitignore, corrected MongoDB collection count in volume-summary.json and local verification artifacts.",
+  "logs": "results/local-logs/"
+}

@@ -1,0 +1,32 @@
+name: lab03-hours
+
+services:
+  lab03:
+    container_name: lab03-hours
+    build:
+      context: ..
+      dockerfile: lab03-hours/Dockerfile
+    image: architecture-labs-lab03:local
+    environment:
+      SERVICE_PUBLIC_KEY_FILE: /run/keys/service-public.pem
+      PRACTICE03_NEO4J_HOST: neo4j
+      PRACTICE03_NEO4J_PORT: ${PRACTICE03_NEO4J_PORT:?Заполните .env}
+      PRACTICE03_NEO4J_USER: ${PRACTICE03_NEO4J_USER:?Заполните .env}
+      PRACTICE03_NEO4J_PASSWORD: ${PRACTICE03_NEO4J_PASSWORD:?Заполните .env}
+      PRACTICE03_REDIS_HOST: redis
+      PRACTICE03_REDIS_PORT: ${PRACTICE03_REDIS_PORT:?Заполните .env}
+      PRACTICE03_REDIS_PASSWORD: ${PRACTICE03_REDIS_PASSWORD:?Заполните .env}
+      PRACTICE03_REDIS_DB: ${PRACTICE03_REDIS_DB:?Заполните .env}
+    volumes:
+      - ../gateway/keys/service-public.pem:/run/keys/service-public.pem:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: architecture-labs_default

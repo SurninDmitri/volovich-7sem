@@ -1,0 +1,39 @@
+Подключение к PostgreSQL успешно.
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+
+CREATE STORAGE
+Создана схема: practice02
+Создано недельных партиций: 4
+
+CREATE
+Добавлено студентов: 10
+Добавлено курсов: 5
+Добавлено занятий: 20
+Добавлено записей посещаемости: 160
+
+READ
+230001 | 2026-09-07 | Проектирование архитектуры ПО | present=True | practice02.attendance_2026_09_07
+230001 | 2026-09-08 | Базы данных | present=True | practice02.attendance_2026_09_07
+230001 | 2026-09-09 | Разработка мобильных приложений | present=False | practice02.attendance_2026_09_07
+230001 | 2026-09-10 | Машинное обучение | present=False | practice02.attendance_2026_09_07
+230001 | 2026-09-14 | Проектирование архитектуры ПО | present=True | practice02.attendance_2026_09_14
+230001 | 2026-09-15 | Базы данных | present=True | practice02.attendance_2026_09_14
+230001 | 2026-09-16 | Разработка мобильных приложений | present=False | practice02.attendance_2026_09_14
+230001 | 2026-09-17 | Машинное обучение | present=True | practice02.attendance_2026_09_14
+230001 | 2026-09-21 | Проектирование архитектуры ПО | present=True | practice02.attendance_2026_09_21
+230001 | 2026-09-22 | Базы данных | present=True | practice02.attendance_2026_09_21
+230001 | 2026-09-23 | Разработка мобильных приложений | present=True | practice02.attendance_2026_09_21
+230001 | 2026-09-24 | Машинное обучение | present=False | practice02.attendance_2026_09_21
+230001 | 2026-09-28 | Проектирование архитектуры ПО | present=True | practice02.attendance_2026_09_28
+230001 | 2026-09-29 | Базы данных | present=True | practice02.attendance_2026_09_28
+230001 | 2026-09-30 | Разработка мобильных приложений | present=True | practice02.attendance_2026_09_28
+230001 | 2026-10-01 | Машинное обучение | present=False | practice02.attendance_2026_09_28
+
+UPDATE
+Новая отметка студента 230001: is_present=False
+
+DELETE
+Удалено записей посещаемости: 1
+
+DELETE STORAGE
+Схема practice02 удалена.

@@ -1,0 +1,49 @@
+FROM maven:3.9-eclipse-temurin-11 AS handler-builder
+WORKDIR /build
+COPY cdc/mongo-cdc-handler/pom.xml ./
+COPY cdc/mongo-cdc-handler/src ./src
+RUN mvn -q -B package
+
+FROM debezium/connect:2.6.2.Final AS debezium
+
+FROM confluentinc/cp-kafka-connect:7.6.1
+USER root
+
+ARG ES_CONNECTOR_VERSION=14.1.1
+ARG STREAM_REACTOR_REDIS_VERSION=10.0.5
+ARG REDIS_CONNECTOR_VERSION=0.9.1
+ARG NEO4J_CONNECTOR_VERSION=5.6.1
+ARG MONGO_CONNECTOR_VERSION=1.14.1
+
+COPY --from=debezium /kafka/connect/debezium-connector-postgres \
+    /usr/share/confluent-hub-components/debezium-connector-postgres
+
+RUN confluent-hub install --no-prompt confluentinc/kafka-connect-elasticsearch:${ES_CONNECTOR_VERSION}
+
+RUN curl -fsSL "https://github.com/lensesio/stream-reactor/releases/download/${STREAM_REACTOR_REDIS_VERSION}/kafka-connect-redis-${STREAM_REACTOR_REDIS_VERSION}.zip" \
+        -o /tmp/stream-reactor-redis.zip \
+    && mkdir -p /usr/share/confluent-hub-components/lensesio-kafka-connect-redis \
+    && (cd /usr/share/confluent-hub-components/lensesio-kafka-connect-redis && jar xf /tmp/stream-reactor-redis.zip) \
+    && rm -f /tmp/stream-reactor-redis.zip
+
+RUN curl -fsSL "https://github.com/redis-field-engineering/redis-kafka-connect/releases/download/v${REDIS_CONNECTOR_VERSION}/redis-redis-kafka-connect-${REDIS_CONNECTOR_VERSION}.zip" \
+        -o /tmp/redis-kc.zip \
+    && mkdir -p /usr/share/confluent-hub-components/redis-kafka-connect \
+    && (cd /usr/share/confluent-hub-components/redis-kafka-connect && jar xf /tmp/redis-kc.zip) \
+    && rm -f /tmp/redis-kc.zip
+
+RUN mkdir -p /usr/share/confluent-hub-components/neo4j-kafka-connect-neo4j \
+    && curl -fsSL "https://github.com/neo4j/neo4j-kafka-connector/releases/download/${NEO4J_CONNECTOR_VERSION}/neo4j-kafka-connect-neo4j-${NEO4J_CONNECTOR_VERSION}.jar" \
+        -o "/usr/share/confluent-hub-components/neo4j-kafka-connect-neo4j/neo4j-kafka-connect-neo4j-${NEO4J_CONNECTOR_VERSION}.jar"
+
+RUN curl -fsSL "https://github.com/mongodb/mongo-kafka/releases/download/r${MONGO_CONNECTOR_VERSION}/mongodb-kafka-connect-mongodb-${MONGO_CONNECTOR_VERSION}.zip" \
+        -o /tmp/mongo-kc.zip \
+    && mkdir -p /usr/share/confluent-hub-components/mongodb-kafka-connect-mongodb \
+    && (cd /usr/share/confluent-hub-components/mongodb-kafka-connect-mongodb && jar xf /tmp/mongo-kc.zip) \
+    && rm -f /tmp/mongo-kc.zip
+
+COPY --from=handler-builder /build/target/university-hierarchy-cdc-handler-1.0.0.jar \
+    /usr/share/confluent-hub-components/mongodb-kafka-connect-mongodb/mongodb-kafka-connect-mongodb-${MONGO_CONNECTOR_VERSION}/lib/university-hierarchy-cdc-handler-1.0.0.jar
+
+RUN chown -R appuser:appuser /usr/share/confluent-hub-components
+USER appuser

@@ -1,0 +1,34 @@
+{
+  "redis": {
+    "student_cards": 1029,
+    "connector_checkpoints": 2
+  },
+  "elasticsearch": {
+    "materials": 1824,
+    "search_integrity": {
+      "title": 24,
+      "content_text": 96
+    },
+    "table_indices": {
+      "attendance": 38456,
+      "courses": 19,
+      "department_specialties": 2,
+      "departments": 2,
+      "institutes": 7,
+      "lectures": 304,
+      "schedule": 2752,
+      "specialties": 1,
+      "students": 1029,
+      "study_groups": 41,
+      "universities": 1
+    }
+  },
+  "mongodb": {
+    "universities": 1,
+    "groups": 41
+  },
+  "neo4j": {
+    "nodes": 4148,
+    "relationships": 39553
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "file": "lab01-attendance/report/ЛР1 Сурнин Д.С. БСБО-16-23.docx",
+    "pages": 10,
+    "images": 7,
+    "title_author": "Сурнин Д.С.",
+    "pdf_checked": true
+  },
+  {
+    "file": "lab02-classrooms/report/ЛР2 Сурнин Д.С. БСБО-16-23.docx",
+    "pages": 10,
+    "images": 7,
+    "title_author": "Сурнин Д.С.",
+    "pdf_checked": true
+  },
+  {
+    "file": "lab03-hours/report/ЛР3 Сурнин Д.С. БСБО-16-23.docx",
+    "pages": 9,
+    "images": 7,
+    "title_author": "Сурнин Д.С.",
+    "pdf_checked": true
+  },
+  {
+    "file": "practice03-storage/report/report.docx",
+    "pages": 15,
+    "images": 6,
+    "title_author": "Сурнин Д.С.",
+    "pdf_checked": true
+  },
+  {
+    "file": "cdc/reports/ЛР4 Сурнин Д.С. БСБО-16-23.docx",
+    "pages": 8,
+    "images": 4,
+    "title_author": "Сурнин Д.С.",
+    "pdf_checked": true
+  },
+  {
+    "file": "cdc/reports/ЛР5 Сурнин Д.С. БСБО-16-23.docx",
+    "pages": 8,
+    "images": 4,
+    "title_author": "Сурнин Д.С.",
+    "pdf_checked": true
+  }
+]

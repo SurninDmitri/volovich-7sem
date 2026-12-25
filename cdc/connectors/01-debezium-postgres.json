@@ -1,0 +1,28 @@
+{
+  "name": "debezium-postgres-source",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "${PG_HOST}",
+    "database.port": "${PG_PORT}",
+    "database.user": "${PG_USER}",
+    "database.password": "${PG_PASSWORD}",
+    "database.dbname": "${PG_DATABASE}",
+    "topic.prefix": "cdc",
+    "schema.include.list": "practice03",
+    "table.include.list": "practice03.universities,practice03.institutes,practice03.departments,practice03.specialties,practice03.department_specialties,practice03.study_groups,practice03.students,practice03.courses,practice03.lectures,practice03.lecture_materials,practice03.schedule,practice03.attendance",
+    "plugin.name": "pgoutput",
+    "publication.name": "pub",
+    "publication.autocreate.mode": "disabled",
+    "slot.name": "architecture_labs_cdc_slot",
+    "slot.drop.on.stop": "false",
+    "snapshot.mode": "initial",
+    "tombstones.on.delete": "true",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true",
+    "topic.creation.default.replication.factor": "1",
+    "topic.creation.default.partitions": "1"
+  }
+}

@@ -1,0 +1,39 @@
+name: lab01-attendance
+
+services:
+  lab01:
+    container_name: lab01-attendance
+    build:
+      context: ..
+      dockerfile: lab01-attendance/Dockerfile
+    image: architecture-labs-lab01:local
+    environment:
+      SERVICE_PUBLIC_KEY_FILE: /run/keys/service-public.pem
+      PRACTICE03_PG_HOST: postgres
+      PRACTICE03_PG_PORT: 5432
+      PRACTICE03_PG_DATABASE: ${PRACTICE03_PG_DATABASE:?Заполните .env}
+      PRACTICE03_PG_USER: ${PRACTICE03_PG_USER:?Заполните .env}
+      PRACTICE03_PG_PASSWORD: ${PRACTICE03_PG_PASSWORD:?Заполните .env}
+      PRACTICE03_REDIS_HOST: redis
+      PRACTICE03_REDIS_PORT: ${PRACTICE03_REDIS_PORT:?Заполните .env}
+      PRACTICE03_REDIS_PASSWORD: ${PRACTICE03_REDIS_PASSWORD:?Заполните .env}
+      PRACTICE03_REDIS_DB: ${PRACTICE03_REDIS_DB:?Заполните .env}
+      PRACTICE03_NEO4J_HOST: neo4j
+      PRACTICE03_NEO4J_PORT: ${PRACTICE03_NEO4J_PORT:?Заполните .env}
+      PRACTICE03_NEO4J_USER: ${PRACTICE03_NEO4J_USER:?Заполните .env}
+      PRACTICE03_NEO4J_PASSWORD: ${PRACTICE03_NEO4J_PASSWORD:?Заполните .env}
+      PRACTICE03_ES_HOST: elasticsearch
+      PRACTICE03_ES_PORT: ${PRACTICE03_ES_PORT:?Заполните .env}
+    volumes:
+      - ../gateway/keys/service-public.pem:/run/keys/service-public.pem:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: architecture-labs_default

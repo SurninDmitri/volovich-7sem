@@ -1,0 +1,71 @@
+ Container practice01-elasticsearch  Running
+ Container practice01-mongodb  Running
+ Container practice01-postgres  Running
+ Container practice01-neo4j  Running
+ Container practice01-redis  Running
+#0 building with "default" instance using docker driver
+
+#1 [data-init internal] load build definition from Dockerfile
+#1 transferring dockerfile: 382B 0.0s done
+#1 DONE 0.0s
+
+#2 [data-init internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [data-init internal] load .dockerignore
+#3 transferring context: 130B 0.0s done
+#3 DONE 0.0s
+
+#4 [data-init 1/6] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#4 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b 0.0s done
+#4 DONE 0.0s
+
+#5 [data-init internal] load build context
+#5 transferring context: 51.05kB 1.7s done
+#5 DONE 1.8s
+
+#6 [data-init 2/5] WORKDIR /workspace/practice03-storage
+#6 CACHED
+
+#7 [data-init 3/5] COPY practice03-storage/requirements.txt .
+#7 CACHED
+
+#8 [data-init 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [data-init 5/5] COPY practice03-storage/*.py practice03-storage/schema.sql practice03-storage/materials-index.json ./
+#9 DONE 0.1s
+
+#10 [data-init] exporting to image
+#10 exporting layers 0.1s done
+#10 exporting manifest sha256:2e796ed7a7101fbe5af2406d1a9e8ae4d659333d613f180814be528ba5cefe67 0.0s done
+#10 exporting config sha256:6071eb4a56991cefaa76d9690bb8116a3df51a2b22158671c5c905685a59f6db 0.0s done
+#10 exporting attestation manifest sha256:a2643d4998e13554ebb10e3b0111d40d77097db0ca6e91b228fdfd4cf184b2c9 0.0s done
+#10 exporting manifest list sha256:8e7db59012078d0c0eabee6c838126a9522b42f6cb074b948f7a14cbb1db21a5 0.0s done
+#10 naming to docker.io/library/architecture-labs-data-init:local
+#10 naming to docker.io/library/architecture-labs-data-init:local done
+#10 unpacking to docker.io/library/architecture-labs-data-init:local 0.0s done
+#10 DONE 0.3s
+
+#11 [data-init] resolving provenance for metadata file
+#11 DONE 0.0s
+universities: 1
+institutes: 7
+departments: 2
+specialties: 1
+department_specialties: 2
+study_groups: 41
+students: 1029
+courses: 19
+lectures: 304
+lecture_materials: 1824
+schedule: 2752
+attendance: 38456
+Тексты материалов: 1824
+PostgreSQL заполнен.
+redis {"student_cards": 1029}
+mongodb {"database": "practice03", "universities": 1}
+Received notification from DBMS server: <GqlStatusObject gql_status='01N50', status_description='warn: label does not exist. The label `Practice03` does not exist. Verify that the spelling is correct.', position=<SummaryInputPosition line=1, column=9, offset=8>, raw_classification='UNRECOGNIZED', classification=<NotificationClassification.UNRECOGNIZED: 'UNRECOGNIZED'>, raw_severity='WARNING', severity=<NotificationSeverity.WARNING: 'WARNING'>, diagnostic_record={'_classification': 'UNRECOGNIZED', '_severity': 'WARNING', '_position': {'offset': 8, 'line': 1, 'column': 9}, 'OPERATION': '', 'OPERATION_CODE': '0', 'CURRENT_SCHEMA': '/'}> for query: 'MATCH (:Practice03)--(n) WHERE NOT n:Practice03 RETURN 1 LIMIT 1'
+Received notification from DBMS server: <GqlStatusObject gql_status='01N50', status_description='warn: label does not exist. The label `Practice03` does not exist. Verify that the spelling is correct.', position=<SummaryInputPosition line=1, column=38, offset=37>, raw_classification='UNRECOGNIZED', classification=<NotificationClassification.UNRECOGNIZED: 'UNRECOGNIZED'>, raw_severity='WARNING', severity=<NotificationSeverity.WARNING: 'WARNING'>, diagnostic_record={'_classification': 'UNRECOGNIZED', '_severity': 'WARNING', '_position': {'offset': 37, 'line': 1, 'column': 38}, 'OPERATION': '', 'OPERATION_CODE': '0', 'CURRENT_SCHEMA': '/'}> for query: 'MATCH (:Practice03)--(n) WHERE NOT n:Practice03 RETURN 1 LIMIT 1'
+neo4j {"database": "neo4j", "label": "Practice03", "nodes": 4148, "relationships": 39553}
+elasticsearch {"practice03_materials": 1824}

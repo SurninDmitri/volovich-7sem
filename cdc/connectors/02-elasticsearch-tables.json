@@ -1,0 +1,22 @@
+{
+  "name": "elasticsearch-tables-sink",
+  "config": {
+    "connector.class": "io.confluent.connect.elasticsearch.ElasticsearchSinkConnector",
+    "tasks.max": "1",
+    "topics": "cdc.practice03.universities,cdc.practice03.institutes,cdc.practice03.departments,cdc.practice03.specialties,cdc.practice03.department_specialties,cdc.practice03.study_groups,cdc.practice03.students,cdc.practice03.courses,cdc.practice03.lectures,cdc.practice03.schedule,cdc.practice03.attendance",
+    "connection.url": "http://${ES_HOST}:${ES_PORT}",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true",
+    "key.ignore": "false",
+    "schema.ignore": "true",
+    "behavior.on.null.values": "delete",
+    "flush.synchronously": "true",
+    "read.timeout.ms": "15000",
+    "batch.size": "500",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "none"
+  }
+}

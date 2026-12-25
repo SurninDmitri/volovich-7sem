@@ -1,0 +1,15 @@
+[PASS] PostgreSQL: architecture_labs_cdc_slot, pgoutput, logical, active
+1. Student INSERT / UPDATE (NULL + record_book rename) / DELETE
+  [PASS] INSERT student id=1032, rb=99Т0001 -> Redis Hash & ES synced
+  [PASS] UPDATE student rb 99Т0001->99Т0002, phone->NULL -> Redis & ES synced
+  [PASS] DELETE student -> removed from Redis and ES
+2. Material files: INSERT / UPDATE content / Missing-file retry / DELETE + Lab 1
+  [PASS] INSERT material id=1827 -> Lab 1 found 10 students
+  [PASS] UPDATE title with unchanged JSONB metadata
+  [PASS] UPDATE metadata with unchanged title -> Lab 1 found 10 students
+  [PASS] Missing file retry succeeded after file creation (id=1828)
+  [PASS] DELETE materials (with files already removed) -> removed from ES (count back to 1824)
+3. Partitioned table attendance (composite PK) INSERT / UPDATE / DELETE
+  [PASS] Attendance (week=2026-11-02, schedule=57, student=851) INSERT/UPDATE/DELETE
+
+ALL LAB 4 CHECKS PASSED!

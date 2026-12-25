@@ -1,0 +1,19 @@
+Подключение к Redis успешно.
+
+CREATE
+Добавлено студентов: 10
+
+READ
+Ключ: 230001
+{'first_name': 'Александр', 'last_name': 'Иванов', 'email': 'ivanov@example.com', 'group': 'БСБО-16-23'}
+
+UPDATE
+Студент 230001 обновлён:
+{'first_name': 'Александр', 'last_name': 'Иванов', 'email': 'new_email@example.com', 'group': 'БСБО-16-23'}
+
+DELETE
+Удалено ключей: 1
+Существует после удаления: 0
+
+DELETE STORAGE
+Количество ключей после FLUSHDB: 0

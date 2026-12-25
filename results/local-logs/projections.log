@@ -1,0 +1,21 @@
+{
+  "redis": {
+    "student_cards": 1029,
+    "connector_checkpoints": 0
+  },
+  "elasticsearch": {
+    "materials": 1824,
+    "search_integrity": {
+      "title": 24,
+      "content_text": 96
+    }
+  },
+  "mongodb": {
+    "universities": 1,
+    "groups": 41
+  },
+  "neo4j": {
+    "nodes": 4148,
+    "relationships": 39553
+  }
+}

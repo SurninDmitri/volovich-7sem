@@ -1,0 +1,15 @@
+{
+  "name": "redis-stream-reactor-demo",
+  "config": {
+    "connector.class": "io.lenses.streamreactor.connect.redis.sink.RedisSinkConnector",
+    "tasks.max": "1",
+    "topics": "practice03_student_cards_upsert",
+    "connect.redis.host": "${REDIS_HOST}",
+    "connect.redis.port": "${REDIS_PORT}",
+    "connect.redis.password": "${REDIS_PASSWORD}",
+    "connect.redis.kcql": "INSERT INTO stream_reactor_demo: SELECT * FROM practice03_student_cards_upsert PK record_book",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false"
+  }
+}

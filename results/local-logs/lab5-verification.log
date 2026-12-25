@@ -1,0 +1,26 @@
+1. Verify Labs 1-3 reports match exact pre-CDC baselines
+  [PASS] Lab 1, Lab 2, and Lab 3 match baselines
+  [PASS] Department id=2 renamed in Lab 2 via CDC and restored
+2. Neo4j: Student INSERT, group transfer, Lab 2 capacity & Lab 3 report
+  [PASS] Student id=1031 added to БСБО-11-24 -> MEMBER_OF created, listeners increased
+  [PASS] Student transferred БСБО-11-24->БСБО-16-23 -> old MEMBER_OF deleted, Lab 3 includes 99Л5001
+3. Neo4j: Attendance rules (INSERT false/true, UPDATE false->true->false, DELETE)
+  [PASS] Attendance INSERT is_present=false -> no ATTENDED edge
+  [PASS] Attendance UPDATE false->true -> ATTENDED created & Lab 3 attended_hours=2
+  [PASS] Attendance UPDATE true->false -> ATTENDED deleted
+  [PASS] Attendance INSERT is_present=true -> ATTENDED created
+  [PASS] Attendance DELETE -> ATTENDED deleted
+  [PASS] Student DELETE -> removed from Neo4j and Redis
+4. MongoDB standard PostgresHandler (INSERT / UPDATE / DELETE)
+  [PASS] MongoDB standard PostgresHandler INSERT/UPDATE/DELETE verified on departments_cdc
+5. MongoDB custom UniversityHierarchyCdcHandler (department + specialty link + embedded study_group)
+  [PASS] Department UPDATE preserved embedded specialty and group id=42
+  [PASS] Study group UPDATE updated embedded object in-place without duplicates
+  [PASS] Study group moved department 4->1 in MongoDB universities
+  [PASS] Study group, link, and department DELETE verified in MongoDB and Neo4j
+6. Scenario 14: Connector restart & continued WAL streaming
+  [PASS] Connectors restarted cleanly and continued processing new WAL events
+7. Final post-cleanup baseline verification (Labs 1-3)
+  [PASS] All three lab reports restored to exact baseline
+
+ALL LAB 5 & FULL INTEGRATION CHECKS PASSED!

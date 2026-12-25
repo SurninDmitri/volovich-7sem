@@ -1,0 +1,138 @@
+{
+  "neo4j-graph-sink": {
+    "status": {
+      "name": "neo4j-graph-sink",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "sink"
+    }
+  },
+  "mongodb-standard-postgres-demo": {
+    "status": {
+      "name": "mongodb-standard-postgres-demo",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "sink"
+    }
+  },
+  "debezium-postgres-source": {
+    "status": {
+      "name": "debezium-postgres-source",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "source"
+    }
+  },
+  "redis-students-upsert-sink": {
+    "status": {
+      "name": "redis-students-upsert-sink",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "sink"
+    }
+  },
+  "elasticsearch-tables-sink": {
+    "status": {
+      "name": "elasticsearch-tables-sink",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "sink"
+    }
+  },
+  "redis-students-delete-sink": {
+    "status": {
+      "name": "redis-students-delete-sink",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "sink"
+    }
+  },
+  "elasticsearch-materials-sink": {
+    "status": {
+      "name": "elasticsearch-materials-sink",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "sink"
+    }
+  },
+  "mongodb-universities-sink": {
+    "status": {
+      "name": "mongodb-universities-sink",
+      "connector": {
+        "state": "RUNNING",
+        "worker_id": "connect:8083"
+      },
+      "tasks": [
+        {
+          "id": 0,
+          "state": "RUNNING",
+          "worker_id": "connect:8083"
+        }
+      ],
+      "type": "sink"
+    }
+  }
+}
